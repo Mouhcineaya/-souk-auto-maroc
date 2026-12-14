@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b43"><title>إدارة Souk Auto Maroc</title>
+<style>
+:root{--n:#142b43;--g:#f2ad43;--bg:#f3f5f7;--line:#e1e6eb;--muted:#64748b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17212b;font-family:system-ui,Tahoma,Arial}header{background:var(--n);color:white;padding:18px max(16px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:19px;margin:0}main{max-width:1050px;margin:auto;padding:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;font-weight:700;margin:8px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cfd8e3;border-radius:10px;font:inherit}button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--g)}.dark{background:var(--n);color:white}.light{background:#edf1f5;color:var(--n)}.approve{background:#dff5e8;color:#17643a}.reject{background:#fee7e7;color:#a12424}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:23px;display:block}.listing{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;display:grid;grid-template-columns:120px 1fr;gap:13px}.listing img{width:120px;height:100px;object-fit:cover;border-radius:9px;background:#edf1f5}.meta{color:var(--muted);font-size:13px;line-height:1.8}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}.notice{background:#fff7e7;border:1px solid #f1d79d;padding:12px;border-radius:11px;line-height:1.7;font-size:13px}.error{color:#a12424}.success{color:#17643a}@media(max-width:620px){.row,.stats{grid-template-columns:1fr}.listing{grid-template-columns:1fr}.listing img{width:100%;height:170px}header{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header><div><h1>🚘 Souk Auto Maroc</h1><div style="font-size:12px;color:#dce5ed">لوحة تحكم المسؤول — خاصة بصاحب التطبيق</div></div><button id="logout" class="light hidden">تسجيل الخروج</button></header><main>
+<section id="login" class="panel"><h2>دخول المسؤول</h2><p class="meta">دخل بنفس البريد وكلمة المرور اللي كتستعمل في التطبيق. خاص الحساب يكون مضافاً للمسؤولين في Supabase.</p><form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"><p><button class="primary">تسجيل الدخول</button></p></form><p id="loginMsg" class="meta"></p></section>
+<section id="dashboard" class="hidden"><div class="panel"><div class="toolbar" style="justify-content:space-between"><h2>مراجعة إعلانات السيارات</h2><button class="dark" id="refresh">تحديث</button></div><div class="stats"><div class="stat"><span class="meta">قيد المراجعة</span><b id="pendingCount">—</b></div><div class="stat"><span class="meta">مقبولة</span><b id="approvedCount">—</b></div><div class="stat"><span class="meta">مرفوضة</span><b id="rejectedCount">—</b></div></div></div><div class="panel"><div class="row"><div><label>الحالة</label><select id="statusFilter"><option value="pending">قيد المراجعة</option><option value="approved">مقبولة</option><option value="rejected">مرفوضة</option><option value="sold">مباعة</option><option value="all">الكل</option></select></div><div><label>بحث</label><input id="search" placeholder="الماركة أو الموديل أو المدينة"></div></div><div id="message" class="meta" style="margin-top:10px"></div><div id="listings"></div></div>
+<div class="panel"><h2>إدارة الخدمات المدفوعة</h2><p class="meta">إعلانات الشركات والمحلات كتظل قيد المراجعة حتى تتأكد من الأداء خارج التطبيق. ما كاينش دفع إلكتروني تلقائي.</p><div class="toolbar"><button class="dark" data-tab="business">إعلانات الشركات والمحلات</button><button class="light" data-tab="payments">سجل الأداءات</button></div><div id="serviceMessage" class="meta" style="margin-top:10px"></div><div id="serviceRecords"></div></div>
+</section>
+<div class="notice">الحماية: الدخول وحده ما كافيش؛ Supabase كيتحقق من صلاحية المسؤول. لا تشارك كلمة المرور، ولا تضع Secret أو service_role key في الموقع.</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const $=id=>document.getElementById(id);let sb=null,rows=[];
+function msg(s,k=''){$('message').textContent=s;$('message').className='meta '+k}
+function loginMsg(s){$('loginMsg').textContent=s}
+function statusName(s){return({pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',sold:'مباع'})[s]||s}
+function connect(){let c={};try{c=JSON.parse(localStorage.getItem('sam_config')||'{}')}catch{}
+ if(!c.url||!c.key){loginMsg('ما لقيناش إعداد Supabase المحفوظ في نفس الموقع. افتح الصفحة الرئيسية أولاً وسجّل إعدادات الاتصال، ثم أعد فتح لوحة الإدارة.');return false}
+ try{sb=window.supabase.createClient(c.url,c.key);return true}catch(e){loginMsg('تعذر إعداد الاتصال: '+e.message);return false}}
+async function init(){if(!connect())return;const {data:{session},error}=await sb.auth.getSession();if(error){loginMsg(error.message);return}if(session)await verifyAdmin()}
+async function verifyAdmin(){const {data,error}=await sb.rpc('is_sam_admin');if(error||data!==true){loginMsg('هذا الحساب ليس مسؤولاً بعد، أو إعداد الحماية لم يكتمل.');await sb.auth.signOut();return}$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await load();await loadServiceData()}
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(!sb&&!connect())return;const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){loginMsg('تعذر تسجيل الدخول: '+error.message);return}await verifyAdmin()};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};$('refresh').onclick=async()=>{await load();await loadServiceData()};$('statusFilter').onchange=render;$('search').oninput=render;
+async function load(){msg('جاري تحميل الإعلانات...');const {data,error}=await sb.from('car_listings').select('*').order('created_at',{ascending:false});if(error){msg('فشل تحميل الإعلانات: '+error.message,'error');return}rows=data||[];$('pendingCount').textContent=rows.filter(x=>x.status==='pending').length;$('approvedCount').textContent=rows.filter(x=>x.status==='approved').length;$('rejectedCount').textContent=rows.filter(x=>x.status==='rejected').length;msg('تم تحميل '+rows.length+' إعلان.');render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const st=$('statusFilter').value,q=$('search').value.trim().toLowerCase(),shown=rows.filter(x=>(st==='all'||x.status===st)&&(`${x.brand} ${x.model} ${x.city}`).toLowerCase().includes(q));$('listings').innerHTML=shown.map(x=>{const raw=(x.image_urls||[])[0]||'';const img=/^https:\/\//i.test(raw)?raw:'https://placehold.co/400x300?text=Car';return `<article class="listing"><img src="${esc(img)}" alt="صورة السيارة"><div><strong>${esc(x.brand)} ${esc(x.model)} · ${Number(x.year)}</strong><div style="font-weight:800;color:#087443">${Number(x.price_mad).toLocaleString('fr-FR')} DH</div><div class="meta">${esc(x.city)} · ${esc(x.fuel)} · ${esc(x.transmission)}<br>الهاتف: ${esc(x.phone)}<br>الحالة: ${statusName(x.status)}<br>${esc(x.description||'')}</div><div class="actions">${x.status!=='approved'?`<button class="approve" data-status="approved" data-id="${esc(x.id)}">قبول الإعلان</button>`:''}${x.status!=='rejected'?`<button class="reject" data-status="rejected" data-id="${esc(x.id)}">رفض الإعلان</button>`:''}${x.status!=='sold'?`<button class="light" data-status="sold" data-id="${esc(x.id)}">تحديد كمباع</button>`:''}<button class="reject" data-delete-listing="${esc(x.id)}">حذف الإعلان</button></div></div></article>`}).join('')||'<p class="meta">لا توجد إعلانات في هذه القائمة.</p>';document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>moderate(b.dataset.id,b.dataset.status));document.querySelectorAll('[data-delete-listing]').forEach(b=>b.onclick=()=>deleteListing(b.dataset.deleteListing))}
+async function deleteListing(id){
+ const item=rows.find(x=>String(x.id)===String(id));if(!item)return;
+ const label=[item.brand,item.model,item.year].filter(Boolean).join(' ');
+ if(!confirm('واش متأكد بغيتي تحذف نهائياً الإعلان: '+label+'؟ هاد العملية ما كتترجعش. غادي نحاولو نحيدو الصور ديالو حتى هي.'))return;
+ msg('جاري حذف الإعلان...');
+ const paths=(item.image_urls||[]).map(url=>{const marker='/storage/v1/object/public/car-images/';const i=String(url).indexOf(marker);return i>=0?decodeURIComponent(String(url).slice(i+marker.length)):null}).filter(Boolean);
+ let storageWarning='';
+ if(paths.length){const {error:se}=await sb.storage.from('car-images').remove(paths);if(se)storageWarning=' تعذر حذف بعض الصور من التخزين: '+se.message;}
+ const {error}=await sb.from('car_listings').delete().eq('id',id);
+ if(error){msg('لم يتم حذف الإعلان: '+error.message+(storageWarning?' — '+storageWarning:''),'error');return}
+ msg('تم حذف الإعلان.'+storageWarning,'success');await load();
+}
+async function moderate(id,status){if(!confirm('تأكيد تغيير الحالة إلى '+statusName(status)+'؟'))return;msg('جاري حفظ التغيير...');const {error}=await sb.from('car_listings').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){msg('لم يتم التحديث: '+error.message,'error');return}msg('تم تحديث حالة الإعلان.','success');await load()}
+
+let activeServiceTab='business',serviceCache={business:[],payments:[]},planCache={};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeServiceTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.className=x===b?'dark':'light');renderServiceRecords()});
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='manualPaymentForm'){e.preventDefault();saveManualPayment()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='paymentOrder'){const opt=e.target.selectedOptions[0];if(opt&&opt.dataset.amount)$('paymentAmount').value=opt.dataset.amount}});
+async function loadServiceData(){
+ const box=$('serviceMessage');box.textContent='جاري تحميل طلبات الخدمات...';
+ const specs=[['business','commercial_ads'],['payments','payment_records']];
+ let errors=[];
+ for(const [key,table] of specs){const {data,error}=await sb.from(table).select('*').order('created_at',{ascending:false});if(error){errors.push(table+': '+error.message);serviceCache[key]=[]}else serviceCache[key]=data||[];}
+ const {data:plans}=await sb.from('ad_plans').select('id,name,price_mad,duration_days,plan_type');planCache=Object.fromEntries((plans||[]).map(p=>[p.id,p]));
+ box.textContent=errors.length?'تعذر تحميل بعض الأقسام: '+errors.join(' | '):'تم تحميل طلبات الخدمات.';renderServiceRecords();
+}
+function serviceStatus(v){return({pending:'قيد المراجعة',approved:'مقبول / مفعل',rejected:'مرفوض',paid:'مؤدى',active:'نشط',cancelled:'ملغى'})[v]||v||'غير محدد'}
+function renderServiceRecords(){
+ const key=activeServiceTab,items=serviceCache[key]||[];let html='';
+ if(key==='payments'){
+  const pending=(serviceCache.business||[]).filter(v=>v.status==='pending').map(x=>{const p=planCache[x.plan_id]||{};return {key:'business',id:x.id,label:'إعلان شركة: '+(x.business_name||x.title||''),amount:Number(p.price_mad)||0}});
+  html='<div class="notice">سجّل الأداء فقط من بعد ما تتأكد فعلياً من وصول المبلغ.</div><form id="manualPaymentForm" class="panel"><h2>تسجيل أداء يدوي لإعلان تجاري</h2><label>الطلب اللي توصّلتي بأدائه</label><select id="paymentOrder" required><option value="">اختار طلباً قيد المراجعة</option>'+pending.map(x=>`<option value="${x.key}|${esc(x.id)}" data-amount="${x.amount}">${esc(x.label)} — ${x.amount} DH</option>`).join('')+'</select><label>المبلغ المتوصل به (DH)</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required><label>طريقة الأداء</label><select id="paymentMethod" required><option value="cash">نقداً</option><option value="bank_transfer">تحويل بنكي</option><option value="other">طريقة أخرى</option></select><label>مرجع الأداء (اختياري)</label><input id="paymentReference" maxlength="120"><label>ملاحظات (اختياري)</label><input id="paymentNotes" maxlength="500"><p><button class="primary" type="submit">حفظ الأداء وتفعيل الإعلان</button></p><div id="paymentFormMsg" class="meta"></div></form>';
+  if(!items.length)html+='<p class="meta">لا توجد تسجيلات أداءات حتى الآن.</p>';
+  else html+=items.map(x=>`<article class="panel"><strong>عملية أداء مسجلة</strong><div class="meta">${Object.entries(x).filter(([k])=>!['id','user_id'].includes(k)).map(([k,v])=>esc(k)+': '+esc(typeof v==='object'?JSON.stringify(v):v)).join('<br>')}</div></article>`).join('');
+ }else if(!items.length)html='<p class="meta">لا توجد إعلانات شركات أو محلات حالياً.</p>';
+ else html=items.map(x=>{const plan=planCache[x.plan_id]||{};const details=`النشاط: ${esc(x.business_name)}<br>العنوان: ${esc(x.title)}<br>الهاتف: ${esc(x.contact_phone)}<br>المدينة: ${esc(x.city||'')}`;return `<article class="panel"><strong>إعلان شركة أو محل</strong><div class="meta">${details}<br>الخطة: ${esc(plan.name||'—')} · ${plan.price_mad??'—'} DH · ${plan.duration_days??'—'} يوم<br>الحالة: ${serviceStatus(x.status)}<br>تاريخ الطلب: ${esc(x.created_at||'—')}</div><div class="actions">${x.status==='pending'?'<span class="meta">لتفعيل الطلب، سجّل الأداء من تبويب سجل الأداءات بعد التوصل بالمبلغ.</span>':''}${x.status!=='rejected'?`<button class="reject" data-service-status="rejected" data-id="${esc(x.id)}">رفض الطلب</button>`:''}</div></article>`}).join('');
+ $('serviceRecords').innerHTML=html;
+ document.querySelectorAll('[data-service-status]').forEach(b=>b.onclick=()=>moderateService('business',b.dataset.id,b.dataset.serviceStatus));
+}
+async function saveManualPayment(){
+ const raw=$('paymentOrder').value,amount=Number($('paymentAmount').value),method=$('paymentMethod').value;
+ if(!raw||!Number.isFinite(amount)||amount<=0){$('paymentFormMsg').textContent='اختار الطلب وأدخل مبلغاً صحيحاً.';return}
+ const [key,id]=raw.split('|');if(key!=='business')return;const table='commercial_ads';
+ const order=(serviceCache[key]||[]).find(x=>x.id===id);if(!order||order.status!=='pending'){$('paymentFormMsg').textContent='هذا الطلب لم يعد قيد المراجعة. حدّث البيانات.';return}
+ const plan=planCache[order.plan_id]||{};if(Number(plan.price_mad)>0&&Math.abs(amount-Number(plan.price_mad))>0.001&&!confirm('المبلغ المدخل مختلف عن ثمن الخطة ('+plan.price_mad+' DH). واش متأكد؟'))return;
+ if(!confirm('كتأكد أنك توصلتي فعلياً بـ '+amount+' DH؟ غادي يتسجل الأداء ويتفعل الطلب.'))return;
+ $('paymentFormMsg').textContent='جاري تسجيل الأداء...';
+ const payment={service_type:key,related_order_id:id,amount_mad:amount,payment_method:method,payment_reference:$('paymentReference').value.trim()||null,notes:$('paymentNotes').value.trim()||null,received_at:new Date().toISOString(),recorded_by:(await sb.auth.getUser()).data.user?.id||null};
+ const {error:pe}=await sb.from('payment_records').insert(payment);if(pe){$('paymentFormMsg').textContent='ما تسجلش الأداء: '+pe.message+' — تأكد من تنفيذ ملف SQL المرفق أولاً.';return}
+ const {data:updated,error:oe}=await sb.from(table).update({status:'approved'}).eq('id',id).eq('status','pending').select('*').maybeSingle();
+ if(oe||!updated){$('paymentFormMsg').textContent='تسجل الأداء، ولكن تعذر تحديث حالة الطلب. تواصل مع الدعم التقني قبل إعادة التسجيل. '+(oe?.message||'');await loadServiceData();return}
+ $('paymentFormMsg').textContent='تم تسجيل الأداء وتفعيل الطلب بنجاح.';$('manualPaymentForm').reset();await loadServiceData();
+}
+async function moderateService(key,id,status){
+ if(key!=='business')return;
+ const ok=status==='approved'?confirm('واش تأكدتي من الأداء خارج التطبيق؟'):confirm('واش متأكد بغيتي ترفض طلب الإعلان التجاري؟');if(!ok)return;
+ $('serviceMessage').textContent='جاري تحديث الطلب...';const {error}=await sb.from('commercial_ads').update({status}).eq('id',id);
+ $('serviceMessage').textContent=error?'تعذر تحديث الطلب: '+error.message:(status==='approved'?'تم قبول الإعلان التجاري.':'تم رفض الطلب.');await loadServiceData();
+}
+
+init();
+</script></body></html>
