@@ -2,32 +2,107 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#12365b"><meta name="description" content="Souk Auto Maroc - سوق السيارات المستعملة والجديدة في المغرب">
+<meta name="theme-color" content="#12365b">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Souk Auto Maroc سوق السيارات بالمغرب: اكتشف إعلانات السيارات الجديدة والمستعملة، ابحث حسب الماركة والمدينة والثمن، وانشر سيارتك مجاناً وتواصل مع البائع عبر واتساب.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://soukautomaroclatest.vercel.app/">
+<meta property="og:locale" content="ar_MA">
+<meta property="og:site_name" content="Souk Auto Maroc">
+<meta property="og:title" content="Souk Auto Maroc | بيع وشراء السيارات في المغرب">
+<meta property="og:description" content="تصفح سيارات للبيع في المغرب، ابحث حسب الماركة والمدينة والثمن، وانشر إعلان سيارتك مجاناً.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://soukautomaroclatest.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Souk Auto Maroc | سوق السيارات بالمغرب">
+<meta name="twitter:description" content="بيع وشراء السيارات الجديدة والمستعملة في جميع مدن المغرب.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Souk Auto Maroc",
+  "url": "https://soukautomaroclatest.vercel.app/",
+  "inLanguage": "ar-MA",
+  "description": "منصة مغربية لتصفح ونشر إعلانات السيارات الجديدة والمستعملة والتواصل المباشر مع البائعين."
+}
+</script>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/icons/icon-192.png">
-<title>Souk Auto Maroc</title>
+<title>بيع وشراء السيارات في المغرب | Souk Auto Maroc</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6f8}
-*{box-sizing:border-box}body{margin:0}.wrap{max-width:850px;margin:auto;padding:18px}
-header,.panel,.car{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 12px #1522380d}
-h1{margin:0 0 6px;font-size:25px;color:#12365b}p{line-height:1.7;margin:8px 0}
-button{border:0;border-radius:10px;padding:12px 16px;background:#1267a5;color:white;font-weight:700;font-size:15px;margin:4px;cursor:pointer}
-button.secondary{background:#e8eef4;color:#17324d}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;margin:6px 0 12px;font:inherit;background:white}
-label{font-weight:650} .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.hidden{display:none}.muted{color:#667085;font-size:14px}.car img{width:100%;max-height:240px;object-fit:cover;border-radius:12px}
-.notice{background:#fff8e6;padding:12px;border-radius:10px;color:#72520b}
- .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
- .plan{border:1px solid #d9e2ec;border-radius:13px;padding:14px;background:#fbfdff}
- .plan strong{display:block;font-size:18px;color:#12365b;margin:6px 0}
- .plan button{width:100%;margin:8px 0 0}
- .service-actions{display:flex;gap:8px;flex-wrap:wrap}
- .service-actions button{flex:1;min-width:150px}
-#status{padding:10px;border-radius:9px;background:#eef5fa;margin:10px 0}
+
+:root{
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  color:#172033;background:#f3f6fa;
+  --navy:#12365b;--blue:#1769aa;--green:#16834a;--muted:#667085;
+  --line:#e2e8f0;--surface:#fff;--shadow:0 8px 28px rgba(16,42,67,.07)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#edf4fa 0,#f6f8fb 330px,#f3f6fa 100%)}
+.wrap{max-width:1050px;margin:auto;padding:18px}
+header,.panel,.car{
+  background:var(--surface);border:1px solid rgba(210,222,235,.8);
+  border-radius:20px;padding:20px;margin:14px 0;box-shadow:var(--shadow)
+}
+header{
+  color:#fff;background:linear-gradient(125deg,#102f50,#1769aa);
+  border:0;padding:26px;position:relative;overflow:hidden
+}
+header:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;
+  background:rgba(255,255,255,.07);left:-75px;top:-105px}
+header h1{margin:0 0 8px;font-size:clamp(25px,5vw,34px);color:#fff}
+header p{line-height:1.7;margin:7px 0;color:#e6f1fb}
+header .muted{color:#d5e6f5}
+header button{position:relative;z-index:1}
+h2,h3{color:var(--navy)}
+h3{margin-top:0}
+p{line-height:1.75;margin:8px 0}
+button{
+  border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;
+  font-weight:750;font-size:15px;margin:4px;cursor:pointer;transition:.18s ease
+}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.secondary{background:#eaf0f6;color:#17324d}
+input,select,textarea{
+  width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;
+  margin:6px 0 13px;font:inherit;background:#fff;color:#172033;min-height:46px
+}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(23,105,170,.14);border-color:#1769aa}
+label{font-weight:700;color:#344054}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:14px}
+.car{padding:16px}
+.car img{width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#edf2f7}
+.notice{background:#fff8e6;border:1px solid #f5df9d;padding:13px;border-radius:12px;color:#72520b}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdff}
+.plan strong{display:block;font-size:19px;color:var(--navy);margin:7px 0}
+.plan button{width:100%;margin:10px 0 0}
+.service-actions{display:flex;gap:8px;flex-wrap:wrap}
+.service-actions button{flex:1;min-width:150px}
+#status{padding:12px 14px;border-radius:12px;background:#eaf3fa;border:1px solid #d6e7f5;margin:12px 0;color:#17476c}
+#count{color:var(--navy);margin:20px 4px 8px}
+#cars:empty{display:none}
+#authState{margin:12px 0;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff}
+footer{text-align:center;padding:22px 8px}
+a{color:#1267a5}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:600px){
+ .wrap{padding:10px}
+ header,.panel{padding:16px;border-radius:16px}
+ header button{width:100%;margin:5px 0}
+ .car{margin:10px 0}
+ button{min-height:44px}
+}
+
 </style>
 </head>
 <body><main class="wrap">
 <header><h1>Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
-<div id="authState">خاصك تدخل باش تنشر سيارة</div>
-<button id="authBtn">دخول / إنشاء حساب</button><button id="addBtn">＋ أضف سيارة للبيع</button><button class="secondary" id="browseBtn">🔎 تصفح السيارات</button></header>
+<p class="muted">بيع وشراء السيارات في جميع مدن المغرب بسهولة وأمان.</p><div id="authState">خاصك تدخل باش تنشر سيارة</div>
+<button id="authBtn">دخول / إنشاء حساب</button><button id="addBtn">＋ أضف سيارة للبيع</button><button class="secondary" id="browseBtn">🔎 تصفح السيارات</button><button id="adminBtn" class="hidden">⚙️ لوحة تحكم المسؤول</button></header>
 <section class="panel hidden" id="authPanel"><h3>دخول أو إنشاء حساب</h3>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email">
 <label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
@@ -42,6 +117,7 @@ label{font-weight:650} .row{display:grid;grid-template-columns:repeat(auto-fit,m
 <button id="submitService">إرسال الطلب</button><button class="secondary" id="cancelService" type="button">إلغاء</button><div id="serviceMsg" class="muted"></div>
 <p class="notice">الطلب كيتسجل قيد المراجعة. من بعد الإرسال تقدر تتواصل معنا عبر واتساب لمعرفة طريقة الأداء. ما كاين حتى أداء إلكتروني تلقائي دابا.</p>
 </div></section>
+<section class="panel" id="adsenseInfo"><h3>مساحة الإعلانات والربح</h3><p class="muted">الموقع مجهز لإضافة Google AdSense بعد قبول الموقع والحصول على Publisher ID ورقم الوحدة الإعلانية. لا توجد أرباح AdSense قابلة للعرض قبل الربط والموافقة.</p></section>
 <section class="panel hidden" id="addPanel"><h3>أضف سيارة للبيع</h3>
 <div class="row"><div><label>الماركة</label><select id="brand"><option value="">اختار الماركة</option><option>Dacia</option><option>Renault</option><option>Peugeot</option><option>Citroën</option><option>Volkswagen</option><option>Mercedes-Benz</option><option>BMW</option><option>Audi</option><option>Toyota</option><option>Hyundai</option><option>Kia</option><option>Ford</option><option>Fiat</option><option>Opel</option><option>Nissan</option><option>Honda</option><option>Seat</option><option>Skoda</option><option>Škoda</option><option>Volvo</option><option>Jeep</option><option>Mitsubishi</option><option>Land Rover</option><option>Range Rover</option><option>Porsche</option><option>Mini</option><option>Chevrolet</option><option>Suzuki</option><option>Chery</option><option>BYD</option><option>MG</option><option>Autre</option></select><input id="brandOther" class="hidden" placeholder="كتب الماركة الأخرى"></div><div><label>الموديل</label><select id="model" disabled><option value="">اختار الماركة أولاً</option></select><input id="modelOther" class="hidden" placeholder="كتب الموديل الآخر"></div><div><label>السنة</label><select id="year"><option value="">اختار السنة</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">1999</option><option value="1998">1998</option><option value="1997">1997</option><option value="1996">1996</option><option value="1995">1995</option><option value="1994">1994</option><option value="1993">1993</option><option value="1992">1992</option><option value="1991">1991</option><option value="1990">1990</option><option value="1989">1989</option><option value="1988">1988</option><option value="1987">1987</option><option value="1986">1986</option><option value="1985">1985</option><option value="1984">1984</option><option value="1983">1983</option><option value="1982">1982</option><option value="1981">1981</option><option value="1980">1980</option></select></div><div><label>الثمن بالدرهم</label><input id="price" type="number" min="1"></div><div><label>الجهة</label><select id="cityRegion"><option value="">اختار الجهة</option></select></div><div><label>المدينة</label><select id="city" disabled><option value="">اختار الجهة أولاً</option></select></div><div><label>الوقود</label><select id="fuel"><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div><div><label>ناقل الحركة</label><select id="transmission"><option>Manuelle</option><option>Automatique</option></select></div><div><label>رقم الهاتف</label><input id="phone" type="tel"></div></div>
 <label>وصف السيارة</label><textarea id="description" rows="3"></textarea><label>صور السيارة (حتى 5 صور)</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -52,8 +128,26 @@ label{font-weight:650} .row{display:grid;grid-template-columns:repeat(auto-fit,m
 <div><label>المدينة</label><input id="filterCity" list="moroccoCitiesList" placeholder="جميع المدن أو كتب اسم المدينة"><datalist id="moroccoCitiesList"></datalist></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
-</section><div id="status">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
-<footer class="muted">Souk Auto Maroc · نسخة تجريبية مرتبطة بقاعدة البيانات · المغرب 🇲🇦</footer>
+</section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
+
+<section class="panel" id="aboutSoukAuto">
+<h2>Souk Auto Maroc: سوق السيارات الجديدة والمستعملة في المغرب</h2>
+<p>Souk Auto Maroc منصة مغربية كتسهّل البحث عن السيارات المعروضة للبيع في مختلف مدن المملكة. تقدر تقلب حسب الماركة والموديل والمدينة ونوع الوقود، وترتب النتائج حسب الثمن أو تاريخ النشر.</p>
+<p>يمكن للبائع إنشاء حساب ونشر إعلان السيارة مجاناً مع إضافة الصور والثمن والمعلومات الأساسية. الإعلانات كتدوز للمراجعة قبل ما تظهر للزوار، ويمكن للمشتري يتواصل مع البائع مباشرة عبر واتساب.</p>
+<h3>كيفاش تستعمل الموقع؟</h3>
+<ul>
+<li>قلب على السيارة باستعمال الماركة أو الموديل أو المدينة.</li>
+<li>قارن الثمن والمعلومات المتوفرة في الإعلانات المقبولة.</li>
+<li>تواصل مع البائع عبر واتساب للاستفسار عن السيارة.</li>
+<li>إلى بغيتي تبيع سيارتك، دخل لحسابك وعمر استمارة الإعلان وأضف الصور.</li>
+</ul>
+<h3>أسئلة شائعة</h3>
+<details><summary>واش نشر إعلان السيارة مجاني؟</summary><p>نعم، نشر إعلانات السيارات والتصفح والتواصل مع البائعين مجاني حسب إعدادات المنصة الحالية.</p></details>
+<details><summary>كيفاش نتواصل مع البائع؟</summary><p>اضغط على زر التواصل عبر واتساب الموجود في إعلان السيارة.</p></details>
+<details><summary>علاش الإعلان ديالي ما بانش مباشرة؟</summary><p>الإعلانات الجديدة كتبقى قيد المراجعة حتى يوافق عليها المسؤول.</p></details>
+</section>
+
+<footer class="muted">Souk Auto Maroc 🇲🇦 · منصة إعلانات السيارات بالمغرب<br>نشر السيارات وتصفحها والتواصل مع البائعين مجاني.<br><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/#aboutSoukAuto">من نحن</a></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -73,12 +167,13 @@ function configure(){
  connect(url.trim(),key.trim());
 }
 async function connect(url,key){
- try{sb=window.supabase.createClient(url,key);sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب'});setStatus('تم إعداد الاتصال. جاري تحميل الإعلانات والعروض...');await refresh();await loadPlans();}catch(e){setStatus('تعذر الاتصال: '+e.message);$('plansStatus').textContent='تعذر تحميل العروض حالياً: '+e.message;}
+ try{sb=window.supabase.createClient(url,key);sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});setStatus('تم إعداد الاتصال. جاري تحميل الإعلانات والعروض...');await refresh();await loadPlans();}catch(e){setStatus('تعذر الاتصال: '+e.message);$('plansStatus').textContent='تعذر تحميل العروض حالياً: '+e.message;}
 }
 async function refresh(){
  if(!sb){setStatus('خاص إعداد Supabase أولاً');return}
  try{
  const {data,error}=await sb.auth.getSession();if(error)throw error;user=data.session?.user||null;
+ await updateAdminButton();
  $('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';
  $('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
  const r=await sb.from('car_listings').select('*').eq('status','approved').order('created_at',{ascending:false});
@@ -93,9 +188,9 @@ function render(){
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
  for(const x of arr){let el=document.createElement('article');el.className='car';
- let img=(x.image_urls||[])[0];el.innerHTML=(img?'<img src="'+esc(img)+'" alt="صورة السيارة">':'')+
+ let img=(x.image_urls||[])[0];el.innerHTML=(img?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">':'')+
  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><p>'+esc(x.year)+' · '+esc(x.city)+' · '+esc(x.fuel)+'</p><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p>'+esc(x.description||'')+'</p><button>تواصل مع البائع عبر واتساب</button>';
- el.querySelector('button').onclick=()=>{let n=String(x.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};$('cars').appendChild(el)}
+ el.querySelector('button').onclick=()=>{trackEvent('whatsapp_click');let n=String(x.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};$('cars').appendChild(el)}
 }
 async function loadPlans(){
  const box=$('plansList'),st=$('plansStatus');
@@ -137,7 +232,7 @@ $('authBtn').onclick=async()=>{if(user){if(!sb)return;try{const {error}=await sb
 $('closeAuth').onclick=()=>$('authPanel').classList.add('hidden');
 $('loginBtn').onclick=async()=>{if(!sb)return msg('authMsg','قاعدة البيانات غير مربوطة. أعد تحميل الصفحة وأدخل Project URL وPublishable Key.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('authMsg','دخل البريد الإلكتروني وكلمة المرور.');setAuthBusy(true);msg('authMsg','جاري تسجيل الدخول...');try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;user=data.user||null;msg('authMsg','تم تسجيل الدخول بنجاح.');$('authPanel').classList.add('hidden');await refresh()}catch(e){msg('authMsg',authErrorText(e))}finally{setAuthBusy(false)}};
 $('signupBtn').onclick=async()=>{if(!sb)return msg('authMsg','قاعدة البيانات غير مربوطة. أعد تحميل الصفحة وأدخل Project URL وPublishable Key.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('authMsg','دخل البريد الإلكتروني وكلمة المرور.');if(password.length<6)return msg('authMsg','كلمة المرور خاصها تكون 6 أحرف على الأقل.');setAuthBusy(true);msg('authMsg','جاري إنشاء الحساب...');try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;msg('authMsg',data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تفقد بريدك الإلكتروني لتأكيده قبل الدخول.')}catch(e){msg('authMsg',authErrorText(e))}finally{setAuthBusy(false)}};
-if(sb){sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب'});} 
+if(sb){sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});} 
 $('addBtn').onclick=()=>{if(!user){$('authPanel').classList.remove('hidden');msg('authMsg','خاصك تدخل أو تنشئ حساب أولاً.')}else $('addPanel').classList.remove('hidden')};
 $('closeAdd').onclick=()=>$('addPanel').classList.add('hidden');
 
@@ -213,6 +308,7 @@ $('publishBtn').onclick=async()=>{
   const row={user_id:user.id,brand,model,year,price_mad:price,city,fuel:$('fuel').value,transmission:$('transmission').value,phone,description:$('description').value.trim(),image_urls:urls,status:'pending'};
   const {error}=await sb.from('car_listings').insert(row);
   if(error)throw error;
+  trackEvent('car_listing_submit');
   msg('addMsg','توصلنا بالإعلان! غادي يتراجع قبل ما يبان للناس.');
   $('brand').value='';$('brandOther').value='';$('brandOther').classList.add('hidden');$('model').innerHTML='<option value="">اختار الماركة أولاً</option>';$('model').disabled=true;$('modelOther').value='';$('modelOther').classList.add('hidden');$('year').value='';$('price').value='';$('cityRegion').value='';$('city').innerHTML='<option value="">اختار الجهة أولاً</option>';$('city').disabled=true;$('phone').value='';$('description').value='';$('photos').value='';
  }catch(e){
@@ -222,7 +318,23 @@ $('publishBtn').onclick=async()=>{
 };
 ['searchText','filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
+$('adminBtn').onclick=()=>{location.href='/admin.html'};
+// Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
+const visitorId=(()=>{try{let id=localStorage.getItem('sam_visitor_id');if(!id){id=crypto.randomUUID();localStorage.setItem('sam_visitor_id',id)}return id}catch(_){return crypto.randomUUID()}})();
+async function trackEvent(eventType){
+ if(!sb)return;
+ try{await sb.from('visitor_events').insert({visitor_id:visitorId,event_type:eventType,page_path:location.pathname})}catch(e){console.debug('Analytics not configured:',e.message)}
+}
+async function updateAdminButton(){
+ const b=$('adminBtn');
+ if(!b||!sb||!user){b?.classList.add('hidden');return}
+ try{
+  const {data,error}=await sb.rpc('is_sam_admin');
+  b.classList.toggle('hidden',!!error||data!==true);
+ }catch(_){b.classList.add('hidden')}
+}
 configure();
+window.addEventListener('load',()=>setTimeout(()=>trackEvent('page_view'),800));
 </script>
 <script src="/car-catalog.js"></script>
 <script>
