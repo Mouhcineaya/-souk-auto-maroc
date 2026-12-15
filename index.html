@@ -222,6 +222,7 @@ $('publishBtn').onclick=async()=>{
 };
 ['searchText','filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
+configure();
 </script>
 <script src="/car-catalog.js"></script>
 <script>
