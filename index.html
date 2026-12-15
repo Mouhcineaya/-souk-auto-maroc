@@ -183,7 +183,8 @@ function render(){
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
  for(const x of arr){let el=document.createElement('article');el.className='car';
- let img=(x.image_urls||[])[0];el.innerHTML=(img?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">':'')+
+ let images=Array.isArray(x.image_urls)?x.image_urls:[];
+let currentImage=0;el.innerHTML=(img?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">':'')+
  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><p>'+esc(x.year)+' · '+esc(x.city)+' · '+esc(x.fuel)+'</p><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p>'+esc(x.description||'')+'</p><button>تواصل مع البائع عبر واتساب</button>';
  el.querySelector('button').onclick=()=>{trackEvent('whatsapp_click');let n=String(x.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};$('cars').appendChild(el)}
 }
