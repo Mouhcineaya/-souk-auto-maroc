@@ -364,14 +364,17 @@ function render(){
  }
  const emptyReset=$('cars').querySelector('.empty-reset');if(emptyReset)emptyReset.onclick=()=>$('resetFiltersBtn').click();
 }
-let detailImages=[],detailImageIndex=0,detailCar=null;
+let detailImages=[],detailImageIndex=0,detailCar=null,detailOpener=null;
 function openCarDetails(car){
+ detailOpener=document.activeElement;
  detailCar=car;const contactMode=getSellerContact(car.phone).mode;$('detailWhatsapp').style.display=(contactMode==='whatsapp'||contactMode==='both')?'block':'none';$('detailCall').style.display=(contactMode==='phone'||contactMode==='both')?'block':'none';detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
  $('detailTitle').textContent=(car.brand||'')+' '+(car.model||'');
  $('detailPrice').textContent=Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
- $('detailSpecs').innerHTML=[['السنة',car.year||'غير محددة'],['المدينة',car.city||'غير محددة'],['الوقود',car.fuel||'غير محدد'],['ناقل الحركة',car.transmission||'غير محدد']].map(([k,v])=>'<div class="detail-spec"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
+ const published=car.created_at?new Date(car.created_at):null;
+ const publishedText=published&&!Number.isNaN(published.getTime())?published.toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'}):'غير محدد';
+ $('detailSpecs').innerHTML=[['السنة',car.year||'غير محددة'],['المدينة',car.city||'غير محددة'],['الوقود',car.fuel||'غير محدد'],['ناقل الحركة',car.transmission||'غير محدد'],['تاريخ النشر',publishedText]].map(([k,v])=>'<div class="detail-spec"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
  $('detailDescription').textContent=car.description||'ما كاين حتى وصف إضافي.';
- renderDetailGallery();$('carDetailsModal').classList.remove('hidden');document.body.style.overflow='hidden';
+ renderDetailGallery();$('carDetailsModal').classList.remove('hidden');document.body.style.overflow='hidden';$('closeCarDetails').focus();
 }
 function renderDetailGallery(){
  const box=$('detailGallery');
@@ -379,10 +382,24 @@ function renderDetailGallery(){
  box.innerHTML='<img class="detail-photo" src="'+esc(detailImages[detailImageIndex])+'" alt="صورة السيارة">'+(detailImages.length>1?'<div class="detail-gallery-controls"><button type="button" id="detailPrev">❮ السابقة</button><span>'+(detailImageIndex+1)+' / '+detailImages.length+'</span><button type="button" id="detailNext">التالية ❯</button></div>':'');
  if(detailImages.length>1){$('detailPrev').onclick=()=>{detailImageIndex=(detailImageIndex-1+detailImages.length)%detailImages.length;renderDetailGallery()};$('detailNext').onclick=()=>{detailImageIndex=(detailImageIndex+1)%detailImages.length;renderDetailGallery()}}
 }
-function closeCarDetails(){$('carDetailsModal').classList.add('hidden');document.body.style.overflow='';detailCar=null}
+function closeCarDetails(){
+ $('carDetailsModal').classList.add('hidden');document.body.style.overflow='';detailCar=null;
+ if(detailOpener&&typeof detailOpener.focus==='function')detailOpener.focus();
+ detailOpener=null;
+}
 $('closeCarDetails').onclick=closeCarDetails;
 $('carDetailsModal').addEventListener('click',e=>{if(e.target===$('carDetailsModal'))closeCarDetails()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('carDetailsModal').classList.contains('hidden'))closeCarDetails()});
+document.addEventListener('keydown',e=>{
+ const modal=$('carDetailsModal');if(modal.classList.contains('hidden'))return;
+ if(e.key==='Escape'){closeCarDetails();return}
+ if(e.key==='Tab'){
+  const focusable=[...modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  if(!focusable.length){e.preventDefault();return}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+});
 $('detailWhatsapp').onclick=()=>{if(detailCar)sellerWhatsApp(detailCar)};$('detailCall').onclick=()=>{if(detailCar)sellerCall(detailCar)};
 async function loadPlans(){
  const box=$('plansList'),st=$('plansStatus');
