@@ -678,7 +678,7 @@ $('mobileSellBtn').onclick=()=>$('addBtn').click();
 $('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
 const visitorId=(()=>{try{let id=localStorage.getItem('sam_visitor_id');if(!id){id=crypto.randomUUID();localStorage.setItem('sam_visitor_id',id)}return id}catch(_){return crypto.randomUUID()}})();
-async async function trackEvent(eventType){
+async function trackEvent(eventType){
  if(!sb)return;
  try{await sb.from('visitor_events').insert({visitor_id:visitorId,event_type:eventType,page_path:location.pathname})}catch(e){console.debug('Analytics not configured:',e.message)}
 }
