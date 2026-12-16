@@ -573,12 +573,18 @@ const carModels={
 };
 const filterBrand=$('filterBrand'),filterModel=$('filterModel');
 const searchCatalog=window.SAM_CAR_CATALOG||carModels;
+const normalizeCatalogOption=value=>String(value||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function uniqueCatalogOptions(values){
+ const seen=new Set();
+ return values.filter(value=>{const key=normalizeCatalogOption(value);if(!key||seen.has(key))return false;seen.add(key);return true});
+}
 function populateSearchOptions(){
  const selectedBrand=filterBrand.value,selectedCity=filterCity.value;
- const brands=[...new Set([...Object.keys(searchCatalog).filter(b=>b!=='Autre'),...listings.map(x=>String(x.brand||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+ const brands=uniqueCatalogOptions([...Object.keys(searchCatalog).filter(b=>b!=='Autre'),...listings.map(x=>String(x.brand||'').trim()).filter(Boolean)]).sort((a,b)=>a.localeCompare(b));
  filterBrand.innerHTML='<option value="">جميع الماركات</option>';
  brands.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;filterBrand.appendChild(o)});
- if(brands.includes(selectedBrand))filterBrand.value=selectedBrand;
+ const matchingBrand=brands.find(b=>normalizeCatalogOption(b)===normalizeCatalogOption(selectedBrand));
+ if(matchingBrand)filterBrand.value=matchingBrand;
  const cities=[...new Set([...Object.values(moroccoRegions).flat(),...listings.map(x=>String(x.city||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
  filterCity.innerHTML='<option value="">جميع المدن</option>';
  cities.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filterCity.appendChild(o)});
@@ -587,10 +593,12 @@ function populateSearchOptions(){
 }
 function updateSearchModels(){
  const b=filterBrand.value,selected=filterModel.value;
- const models=[...new Set([...(searchCatalog[b]||[]),...listings.filter(x=>!b||String(x.brand||'').trim()===b).map(x=>String(x.model||'').trim()).filter(Boolean)])].sort((a,c)=>a.localeCompare(c));
+ const catalogBrand=Object.keys(searchCatalog).find(name=>normalizeCatalogOption(name)===normalizeCatalogOption(b))||b;
+ const models=uniqueCatalogOptions([...(searchCatalog[catalogBrand]||[]),...listings.filter(x=>!b||normalizeCatalogOption(x.brand)===normalizeCatalogOption(b)).map(x=>String(x.model||'').trim()).filter(Boolean)]).sort((a,c)=>a.localeCompare(c));
  filterModel.innerHTML='<option value="">جميع الموديلات</option>';
  models.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;filterModel.appendChild(o)});
- if(models.includes(selected))filterModel.value=selected;
+ const matchingModel=models.find(v=>normalizeCatalogOption(v)===normalizeCatalogOption(selected));
+ if(matchingModel)filterModel.value=matchingModel;
  filterModel.disabled=!b||!models.length;
 }
 filterBrand.addEventListener('change',()=>{updateSearchModels();render()});
