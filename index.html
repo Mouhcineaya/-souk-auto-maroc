@@ -387,9 +387,11 @@ function render(){
   if(images.length>1){
    const photo=el.querySelector('.car-photo'),count=el.querySelector('.gallery-count');
    const showImage=()=>{setCarImageSource(photo,images[currentImage]);count.textContent=(currentImage+1)+' / '+images.length};
-   setCarImageSource(photo,images[currentImage]);
+   showImage();
    el.querySelector('.gallery-prev').onclick=()=>{currentImage=(currentImage-1+images.length)%images.length;showImage()};
    el.querySelector('.gallery-next').onclick=()=>{currentImage=(currentImage+1)%images.length;showImage()};
+  }else if(images.length===1){
+   setCarImageSource(el.querySelector('.car-photo'),images[0]);
   }
   const waButton=el.querySelector('.whatsapp-contact');if(waButton)waButton.onclick=()=>sellerWhatsApp(x);const callButton=el.querySelector('.phone-contact');if(callButton)callButton.onclick=()=>sellerCall(x);
    el.querySelector('.details-btn').onclick=()=>openCarDetails(x);
