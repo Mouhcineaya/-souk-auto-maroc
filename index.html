@@ -129,6 +129,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div><label>المدينة</label><select id="filterCity"><option value="">جميع المدن</option></select></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
+<button id="searchBtn" type="button" style="width:100%;margin-top:8px">🔎 البحث عن السيارات</button>
 </section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
 
 <section class="panel" id="aboutSoukAuto">
@@ -348,6 +349,7 @@ $('publishBtn').onclick=async()=>{
  }finally{button.disabled=false;button.textContent='نشر السيارة'}
 };
 $('searchText').addEventListener('input',render);
+ $('searchBtn').onclick=()=>{render();$('count').scrollIntoView({behavior:'smooth',block:'start'});};
 ['filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('change',render));
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 $('adminBtn').onclick=()=>{location.href='/admin.html'};
