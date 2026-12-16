@@ -104,6 +104,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .panel{scroll-margin-top:12px}
 details{padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fbfdff}
 summary{font-weight:750;color:var(--navy);cursor:pointer}
+.car-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:auto;padding-top:10px}
+.car-actions button{width:100%;margin:0}.car-actions .details-btn{background:#eaf0f6;color:#17324d}
+#carDetailsModal{position:fixed;inset:0;z-index:1000;background:rgba(9,25,43,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#carDetailsModal.hidden{display:none!important}.detail-dialog{width:min(720px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.3)}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.detail-head h2{margin:4px 0 12px}.detail-close{background:#edf2f7;color:#17324d;font-size:20px;padding:7px 13px}
+.detail-photo{width:100%;height:min(48vh,380px);object-fit:contain;background:#edf2f7;border-radius:14px}
+.detail-gallery-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.detail-gallery-controls button{min-width:70px}.detail-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.detail-spec{background:#f4f7fb;border:1px solid var(--line);border-radius:12px;padding:11px}.detail-spec span{display:block;color:var(--muted);font-size:13px}
+.detail-spec strong{display:block;margin-top:3px;color:var(--navy);overflow-wrap:anywhere}
+.detail-price{font-size:25px;color:var(--green);font-weight:850;margin:8px 0}.detail-description{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.detail-dialog{padding:13px;border-radius:16px}.detail-specs{gap:7px}.detail-spec{padding:9px}.detail-photo{height:36vh}}
 @media(max-width:700px){#cars{grid-template-columns:1fr;gap:10px}}
 @media(max-width:600px){
  .wrap{padding:10px}
@@ -149,6 +161,12 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <div><label>الثمن حتى (درهم)</label><input id="maxPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 67000"></div></div>
 <button id="searchBtn" type="button" style="width:100%;margin-top:8px">🔎 البحث عن السيارات</button>
 </section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
+<div id="carDetailsModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail-dialog">
+<div class="detail-head"><h2 id="detailTitle">تفاصيل السيارة</h2><button type="button" class="detail-close" id="closeCarDetails" aria-label="إغلاق">✕</button></div>
+<div id="detailGallery"></div><div class="detail-price" id="detailPrice"></div><div class="detail-specs" id="detailSpecs"></div>
+<h3>وصف السيارة</h3><p class="detail-description" id="detailDescription"></p>
+<button type="button" id="detailWhatsapp" style="width:100%;background:#16834a">تواصل مع البائع عبر واتساب</button>
+</div></div>
 
 <section class="panel" id="aboutSoukAuto">
 <h2>Souk Auto Maroc: سوق السيارات الجديدة والمستعملة في المغرب</h2>
@@ -227,7 +245,7 @@ function render(){
   let images=Array.isArray(x.image_urls)?x.image_urls.filter(Boolean):[];
   let currentImage=0;
   el.innerHTML=(images.length?'<div class="car-gallery"><img class="car-photo" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">'+(images.length>1?'<div class="gallery-controls"><button type="button" class="gallery-prev" aria-label="الصورة السابقة">❮</button><span class="gallery-count">1 / '+images.length+'</span><button type="button" class="gallery-next" aria-label="الصورة التالية">❯</button></div>':'')+'</div>':'')+
-  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><p>'+esc(x.year)+' · '+esc(x.city)+' · '+esc(x.fuel)+'</p><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p>'+esc(x.description||'')+'</p><button class="whatsapp-contact">تواصل مع البائع عبر واتساب</button>';
+  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><p>'+esc(x.year)+' · '+esc(x.city)+' · '+esc(x.fuel)+'</p><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p>'+esc(x.description||'')+'</p><div class="car-actions"><button type="button" class="details-btn">عرض التفاصيل</button><button type="button" class="whatsapp-contact">تواصل مع البائع عبر واتساب</button></div>';
   if(images.length>1){
    const photo=el.querySelector('.car-photo'),count=el.querySelector('.gallery-count');
    const showImage=()=>{photo.src=images[currentImage];count.textContent=(currentImage+1)+' / '+images.length};
@@ -235,9 +253,30 @@ function render(){
    el.querySelector('.gallery-next').onclick=()=>{currentImage=(currentImage+1)%images.length;showImage()};
   }
   el.querySelector('.whatsapp-contact').onclick=()=>{trackEvent('whatsapp_click');let n=String(x.phone||'').replace(/\\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};
+   el.querySelector('.details-btn').onclick=()=>openCarDetails(x);
   $('cars').appendChild(el);
  }
 }
+let detailImages=[],detailImageIndex=0,detailCar=null;
+function openCarDetails(car){
+ detailCar=car;detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
+ $('detailTitle').textContent=(car.brand||'')+' '+(car.model||'');
+ $('detailPrice').textContent=Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
+ $('detailSpecs').innerHTML=[['السنة',car.year||'غير محددة'],['المدينة',car.city||'غير محددة'],['الوقود',car.fuel||'غير محدد'],['ناقل الحركة',car.transmission||'غير محدد']].map(([k,v])=>'<div class="detail-spec"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
+ $('detailDescription').textContent=car.description||'ما كاين حتى وصف إضافي.';
+ renderDetailGallery();$('carDetailsModal').classList.remove('hidden');document.body.style.overflow='hidden';
+}
+function renderDetailGallery(){
+ const box=$('detailGallery');
+ if(!detailImages.length){box.innerHTML='<div class="detail-photo" style="display:grid;place-items:center;color:#667085">لا توجد صور مضافة</div>';return}
+ box.innerHTML='<img class="detail-photo" src="'+esc(detailImages[detailImageIndex])+'" alt="صورة السيارة">'+(detailImages.length>1?'<div class="detail-gallery-controls"><button type="button" id="detailPrev">❮ السابقة</button><span>'+(detailImageIndex+1)+' / '+detailImages.length+'</span><button type="button" id="detailNext">التالية ❯</button></div>':'');
+ if(detailImages.length>1){$('detailPrev').onclick=()=>{detailImageIndex=(detailImageIndex-1+detailImages.length)%detailImages.length;renderDetailGallery()};$('detailNext').onclick=()=>{detailImageIndex=(detailImageIndex+1)%detailImages.length;renderDetailGallery()}}
+}
+function closeCarDetails(){$('carDetailsModal').classList.add('hidden');document.body.style.overflow='';detailCar=null}
+$('closeCarDetails').onclick=closeCarDetails;
+$('carDetailsModal').addEventListener('click',e=>{if(e.target===$('carDetailsModal'))closeCarDetails()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('carDetailsModal').classList.contains('hidden'))closeCarDetails()});
+$('detailWhatsapp').onclick=()=>{if(!detailCar)return;trackEvent('whatsapp_click');let n=String(detailCar.phone||'').replace(/\\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const message=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(detailCar.brand||'')+' '+(detailCar.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+message,'_blank','noopener')};
 async function loadPlans(){
  const box=$('plansList'),st=$('plansStatus');
  const {data,error}=await sb.from('ad_plans').select('id,plan_type,name,price_mad,duration_days').eq('active',true).eq('plan_type','business_ad').order('price_mad');
