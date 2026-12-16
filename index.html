@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <button id="publishBtn">نشر السيارة</button><button class="secondary" id="closeAdd">إغلاق</button><div id="addMsg" class="muted"></div>
 <p class="notice">الإعلان كيبقى قيد المراجعة حتى يوافق عليه المسؤول، ومن بعد يبان للناس.</p></section>
 <section class="panel" id="searchPanel"><h3>البحث على سيارة</h3><div class="row">
-<div><label>الماركة أو الموديل</label><input id="searchText" placeholder="بحث..."></div>
+<div><label>الماركة</label><select id="filterBrand"><option value="">جميع الماركات</option></select></div><div><label>الموديل</label><select id="filterModel" disabled><option value="">اختار الماركة أولاً</option></select></div><div><label>بحث إضافي</label><input id="searchText" placeholder="كتب اسم السيارة..."></div>
 <div><label>المدينة</label><select id="filterCity"><option value="">جميع المدن</option></select></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
@@ -196,8 +196,8 @@ async function refresh(){
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
 function render(){
- let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),city=norm($('filterCity').value),fuel=$('filterFuel').value;
- arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel));
+ let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value;
+ arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel));
  arr.sort((a,b)=>{const mode=$('sort').value;if(mode==='asc')return Number(a.price_mad||0)-Number(b.price_mad||0);if(mode==='desc')return Number(b.price_mad||0)-Number(a.price_mad||0);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
@@ -308,6 +308,11 @@ const carModels={
 'Chevrolet':['Spark','Aveo','Cruze','Captiva'], 'Suzuki':['Swift','Vitara','Jimny','S-Cross'],
 'Chery':['Tiggo 2','Tiggo 4','Tiggo 7','Tiggo 8'], 'BYD':['Atto 3','Dolphin','Seal'], 'MG':['MG3','MG ZS','MG HS','MG4']
 };
+const filterBrand=$('filterBrand'),filterModel=$('filterModel');
+const searchCatalog=window.SAM_CAR_CATALOG||carModels;
+Object.keys(searchCatalog).filter(b=>b!=='Autre').sort((a,b)=>a.localeCompare(b)).forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;filterBrand.appendChild(o)});
+filterBrand.addEventListener('change',()=>{const b=filterBrand.value;filterModel.innerHTML='<option value="">جميع الموديلات</option>';const models=searchCatalog[b]||[];models.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;filterModel.appendChild(o)});filterModel.disabled=!b||!models.length;render()});
+filterModel.addEventListener('change',render);
 $('brand').addEventListener('change',()=>{const b=$('brand').value, m=$('model');m.innerHTML='<option value="">اختار الموديل</option>';if(b==='Autre'){$('brandOther').classList.remove('hidden');$('modelOther').classList.remove('hidden');m.disabled=true;return;} $('brandOther').classList.add('hidden');$('modelOther').classList.add('hidden');(carModels[b]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;m.appendChild(o)});const o=document.createElement('option');o.value='Autre';o.textContent='موديل آخر';m.appendChild(o);m.disabled=false;});
 $('model').addEventListener('change',()=>{$('modelOther').classList.toggle('hidden',$('model').value!=='Autre')});
 $('publishBtn').onclick=async()=>{
