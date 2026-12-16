@@ -1,8 +1,9 @@
-const CACHE_NAME = 'souk-auto-shell-v3';
+const CACHE_NAME = 'souk-auto-shell-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/souk-auto-maroc.html',
+  '/vendre-voiture-maroc.html',
   '/privacy.html',
   '/terms.html',
   '/manifest.webmanifest',
