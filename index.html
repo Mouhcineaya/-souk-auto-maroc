@@ -143,7 +143,7 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <button id="loginBtn">دخول</button><button id="signupBtn">إنشاء حساب</button><button class="secondary" id="closeAuth">إغلاق</button>
 <div id="authMsg" class="muted"></div></section>
 <section class="panel" id="paidServices"><h3>إعلانات الشركات والمحلات</h3>
-<p class="muted">نشر السيارات وتصفحها والتواصل مع البائعين مجاني. الأداء مخصص فقط للإعلانات التجارية ديال الشركات والمحلات.</p>
+<p class="muted">نشر السيارات للأفراد وتصفحها والتواصل مع البائعين مجاني بالكامل. إعلانات الشركات والمحلات خدمة مؤدى عنها: <strong>50 درهم لمدة 30 يوم</strong>، وما كيتنشرش الإعلان حتى يتراجع ويتأكد الأداء.</p>
 <div id="plansStatus" class="muted">جاري تحميل العروض...</div><div id="plansList" class="plans"></div>
 <div id="serviceForm" class="hidden">
 <hr><h3 id="serviceTitle">طلب خدمة</h3>
@@ -295,15 +295,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('carDetailsModal
 $('detailWhatsapp').onclick=()=>{if(!detailCar)return;trackEvent('whatsapp_click');let n=String(detailCar.phone||'').replace(/\\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const message=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(detailCar.brand||'')+' '+(detailCar.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+message,'_blank','noopener')};
 async function loadPlans(){
  const box=$('plansList'),st=$('plansStatus');
- const {data,error}=await sb.from('ad_plans').select('id,plan_type,name,price_mad,duration_days').eq('active',true).eq('plan_type','business_ad').order('price_mad');
- if(error){st.textContent='تعذر تحميل العروض حالياً.';return}
- plans=data||[];st.textContent=plans.length?'العروض المتاحة بالدرهم المغربي:':'لا توجد عروض متاحة حالياً.';
- box.innerHTML=plans.map(p=>`<article class="plan"><span class="muted">إعلان شركة أو محل</span><strong>${esc(p.name)}</strong><b>${Number(p.price_mad).toLocaleString('fr-MA')} DH</b><p class="muted">المدة: ${Number(p.duration_days)} يوم</p><button data-plan="${esc(p.id)}">اختيار العرض</button></article>`).join('')||'';
+ const {data,error}=await sb.from('ad_plans').select('id,plan_type,name,price_mad,duration_days').eq('active',true).eq('plan_type','business_ad').eq('price_mad',50).eq('duration_days',30);
+ if(error){st.textContent='تعذر تحميل عرض الإعلان التجاري حالياً. حاول لاحقاً.';return}
+ plans=(data||[]).filter(p=>Number(p.price_mad)===50&&Number(p.duration_days)===30);
+ st.textContent=plans.length?'العرض التجاري المتاح: 50 درهم لمدة 30 يوم.':'عرض 50 درهم لمدة 30 يوم غير مفعّل حالياً. المرجو التواصل مع الإدارة.';
+ box.innerHTML=plans.map(p=>`<article class="plan"><span class="muted">إعلان شركة أو محل</span><strong>إعلان تجاري لمدة 30 يوم</strong><b>50 DH</b><p class="muted">مراجعة الإعلان وتأكيد الأداء يدوياً قبل النشر.</p><button data-plan="${esc(p.id)}">طلب الإعلان التجاري</button></article>`).join('')||'';
  box.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>choosePlan(b.dataset.plan));
 }
 async function choosePlan(id){
  if(!user){$('authPanel').classList.remove('hidden');msg('authMsg','خاصك تدخل للحساب قبل طلب الخدمة.');return}
- selectedPlan=plans.find(p=>p.id===id);if(!selectedPlan)return;
+ selectedPlan=plans.find(p=>p.id===id&&Number(p.price_mad)===50&&Number(p.duration_days)===30);if(!selectedPlan)return msg('serviceMsg','العرض غير متاح. خاص الإعلان التجاري يكون 50 درهم لمدة 30 يوم.');
  $('serviceForm').classList.remove('hidden');$('serviceMsg').textContent='';$('submitService').disabled=false;$('submitService').textContent='إرسال الطلب';
  $('businessFields').classList.remove('hidden');
  $('serviceTitle').textContent='طلب إعلان شركة أو محل';
