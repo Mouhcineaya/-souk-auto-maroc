@@ -89,6 +89,22 @@ label{font-weight:700;color:#344054}
 footer{text-align:center;padding:22px 8px}
 a{color:#1267a5}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+/* تحسينات العرض الاحترافي */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(23,105,170,.35);outline-offset:2px}
+#cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#cars .car{margin:0;min-width:0;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+#cars .car:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(16,42,67,.12)}
+#cars .car h3:first-of-type{font-size:19px;margin:5px 0;color:var(--navy)}
+#cars .car h3:nth-of-type(2){font-size:21px;color:var(--green);margin:10px 0}
+#cars .car p{overflow-wrap:anywhere}
+#cars .car .whatsapp-contact{width:100%;margin: auto 0 0;background:#16834a}
+#searchPanel{scroll-margin-top:12px}
+#searchPanel h3{display:flex;align-items:center;gap:8px}
+#searchBtn{min-height:50px;font-size:16px;box-shadow:0 5px 14px rgba(23,105,170,.18)}
+.panel{scroll-margin-top:12px}
+details{padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fbfdff}
+summary{font-weight:750;color:var(--navy);cursor:pointer}
+@media(max-width:700px){#cars{grid-template-columns:1fr;gap:10px}}
 @media(max-width:600px){
  .wrap{padding:10px}
  header,.panel{padding:16px;border-radius:16px}
