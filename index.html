@@ -171,6 +171,13 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 .empty-results{grid-column:1/-1;text-align:center;padding:26px 18px}
 .empty-results button{margin-top:12px}
 @media(max-width:700px){#cars .car .car-photo{height:220px}.car-no-photo{height:175px}}
+
+/* المفضلة: حفظ السيارات للرجوع إليها بسهولة */
+#cars .car .favorite-btn{background:#fff3f0;color:#9b3428;border:1px solid #f4d2cc;font-size:13px;padding:9px 12px}
+#cars .car .favorite-btn[aria-pressed="true"]{background:#9b3428;color:#fff;border-color:#9b3428}
+#cars .car .car-actions{grid-template-columns:1fr 1fr}
+#cars .car .car-actions .details-btn{grid-column:1/-1}
+@media(max-width:700px){#cars .car .car-actions{grid-template-columns:1fr 1fr}}
 </style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 </head>
@@ -317,6 +324,10 @@ function sellerCall(car){
  if(!n||n.replace(/\D/g,'').length<9||n.replace(/\D/g,'').length>15){alert('رقم الهاتف ديال البائع غير صحيح.');return}
  trackEvent('phone_call_click');window.location.href='tel:'+n;
 }
+const favoriteStorageKey='sam_favorite_cars_v1';
+function readFavorites(){try{return new Set(JSON.parse(localStorage.getItem(favoriteStorageKey)||'[]').map(String))}catch(_){return new Set()}}
+let favoriteCars=readFavorites();
+function toggleFavorite(carId){const id=String(carId||'');if(!id)return;if(favoriteCars.has(id))favoriteCars.delete(id);else favoriteCars.add(id);try{localStorage.setItem(favoriteStorageKey,JSON.stringify([...favoriteCars]));}catch(_){alert('تعذر حفظ المفضلة على هذا الجهاز.');}render();}
 function render(){
  let arr=[...listings],norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim(),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
  const minPrice=$('minPrice').value===''?null:Number($('minPrice').value),maxPrice=$('maxPrice').value===''?null:Number($('maxPrice').value);
@@ -341,6 +352,7 @@ function render(){
   }
   const waButton=el.querySelector('.whatsapp-contact');if(waButton)waButton.onclick=()=>sellerWhatsApp(x);const callButton=el.querySelector('.phone-contact');if(callButton)callButton.onclick=()=>sellerCall(x);
    el.querySelector('.details-btn').onclick=()=>openCarDetails(x);
+   const favoriteButton=el.querySelector('.favorite-btn');if(favoriteButton)favoriteButton.onclick=()=>toggleFavorite(x.id);
   $('cars').appendChild(el);
  }
  const emptyReset=$('cars').querySelector('.empty-reset');if(emptyReset)emptyReset.onclick=()=>$('resetFiltersBtn').click();
