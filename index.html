@@ -397,11 +397,17 @@ function render(){
   el.innerHTML=(images.length?'<div class="car-gallery"><img class="car-photo" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">'+(images.length>1?'<div class="gallery-controls"><button type="button" class="gallery-prev" aria-label="الصورة السابقة">❮</button><span class="gallery-count">1 / '+images.length+'</span><button type="button" class="gallery-next" aria-label="الصورة التالية">❯</button></div>':'')+'</div>':'<div class="car-no-photo" aria-label="لا توجد صورة للسيارة">🚘 صورة السيارة غير متوفرة</div>')+
   '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><div class="car-summary"><span>'+esc(x.year)+'</span><span>'+esc(x.city)+'</span><span>'+esc(x.fuel)+'</span><span>'+esc(x.transmission||'غير محدد')+'</span></div><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p class="car-description">'+esc(x.description||'لا يوجد وصف إضافي.')+'</p><div class="car-actions"><button type="button" class="details-btn">عرض التفاصيل</button><button type="button" class="favorite-btn" aria-pressed="'+(favoriteCars.has(String(x.id))?'true':'false')+'">'+(favoriteCars.has(String(x.id))?'♥ محفوظة':'♡ حفظ السيارة')+'</button><button type="button" class="compare-btn" aria-pressed="'+(compareCars.has(String(x.id))?'true':'false')+'">'+(compareCars.has(String(x.id))?'✓ تمت إضافتها للمقارنة':'＋ قارن السيارة')+'</button>'+((getSellerContact(x.phone).mode==='whatsapp'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="whatsapp-contact">تواصل مع البائع عبر واتساب</button>':'')+((getSellerContact(x.phone).mode==='phone'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="phone-contact secondary">اتصل بالبائع</button>':'')+'</div>';
   if(images.length>1){
-   const photo=el.querySelector('.car-photo'),count=el.querySelector('.gallery-count');
+   const photo=el.querySelector('.car-photo'),count=el.querySelector('.gallery-count'),gallery=el.querySelector('.car-gallery');
    const showImage=()=>{setCarImageSource(photo,images[currentImage]);count.textContent=(currentImage+1)+' / '+images.length};
+   const moveImage=direction=>{currentImage=(currentImage+direction+images.length)%images.length;showImage()};
    showImage();
-   el.querySelector('.gallery-prev').onclick=()=>{currentImage=(currentImage-1+images.length)%images.length;showImage()};
-   el.querySelector('.gallery-next').onclick=()=>{currentImage=(currentImage+1)%images.length;showImage()};
+   el.querySelector('.gallery-prev').onclick=()=>moveImage(-1);
+   el.querySelector('.gallery-next').onclick=()=>moveImage(1);
+   // التبديل بين الصور بالسحب على الهاتف، مع الحفاظ على التمرير العمودي.
+   let swipeStartX=null,swipeStartY=null;
+   gallery.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;swipeStartX=event.clientX;swipeStartY=event.clientY;});
+   gallery.addEventListener('pointerup',event=>{if(swipeStartX===null)return;const dx=event.clientX-swipeStartX,dy=event.clientY-swipeStartY;swipeStartX=null;swipeStartY=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25)moveImage(dx<0?1:-1);});
+   gallery.addEventListener('pointercancel',()=>{swipeStartX=null;swipeStartY=null;});
   }else if(images.length===1){
    setCarImageSource(el.querySelector('.car-photo'),images[0]);
   }
