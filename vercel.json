@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/souk-auto-maroc.html",
+      "destination": "/#guideAchat",
+      "permanent": true
+    }
+  ]
+}
