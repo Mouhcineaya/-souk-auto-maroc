@@ -234,19 +234,20 @@ async function refresh(){
  $('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';
  $('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
  const r=await sb.from('car_listings').select('*').eq('status','approved').order('created_at',{ascending:false});
- if(r.error)throw r.error;listings=r.data||[];render();
+ if(r.error)throw r.error;listings=r.data||[];populateSearchOptions();render();
  setStatus('التطبيق متصل بقاعدة البيانات.');
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
 function render(){
- let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
+ let arr=[...listings],norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/\\s+/g,' ').trim(),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
  const minPrice=$('minPrice').value===''?null:Number($('minPrice').value),maxPrice=$('maxPrice').value===''?null:Number($('maxPrice').value);
+ if((minPrice!==null&&(!Number.isFinite(minPrice)||minPrice<0))||(maxPrice!==null&&(!Number.isFinite(maxPrice)||maxPrice<0))){$('filterHint').textContent='دخل ثمن صحيح وما يكونش سالب.';$('count').textContent='راجع الثمن';$('cars').innerHTML='<div class="panel notice">تأكد من قيمة الثمن.</div>';return}
  if(minPrice!==null&&maxPrice!==null&&minPrice>maxPrice){$('filterHint').textContent='تنبيه: الثمن الأدنى خاصو يكون أقل من أو يساوي الثمن الأعلى.';$('count').textContent='راجع مجال الثمن';$('cars').innerHTML='<div class="panel notice">الثمن من خاصو يكون أقل من الثمن حتى.</div>';return}
- $('filterHint').textContent='تم العثور على '+arr.length+' سيارة حسب معايير البحث.';
-  arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel)&&(!year||String(x.year)===year)&&(!transmission||x.transmission===transmission)&&(minPrice===null||Number(x.price_mad||0)>=minPrice)&&(maxPrice===null||Number(x.price_mad||0)<=maxPrice));
+  arr=arr.filter(x=>(!q||norm([x.brand,x.model,x.city,x.fuel,x.year].join(' ')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model)===model)&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel)&&(!year||String(x.year)===year)&&(!transmission||x.transmission===transmission)&&(minPrice===null||Number(x.price_mad||0)>=minPrice)&&(maxPrice===null||Number(x.price_mad||0)<=maxPrice));
+ $('filterHint').textContent='النتائج المطابقة لمعايير البحث: '+arr.length+' سيارة.';
  arr.sort((a,b)=>{const mode=$('sort').value;if(mode==='asc')return Number(a.price_mad||0)-Number(b.price_mad||0);if(mode==='desc')return Number(b.price_mad||0)-Number(a.price_mad||0);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
- $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
+ $('cars').innerHTML=arr.length?'':'<div class="panel muted">'+(listings.length?'ما لقيناش سيارات بهاد المعايير. جرّب تبدل الفلاتر أو مسح البحث.':'ما كايناش إعلانات مقبولة حالياً. رجع من بعد.')+'</div>';
  for(const x of arr){
   let el=document.createElement('article');el.className='car';
   let images=Array.isArray(x.image_urls)?x.image_urls.filter(Boolean):[];
@@ -377,8 +378,27 @@ const carModels={
 };
 const filterBrand=$('filterBrand'),filterModel=$('filterModel');
 const searchCatalog=window.SAM_CAR_CATALOG||carModels;
-Object.keys(searchCatalog).filter(b=>b!=='Autre').sort((a,b)=>a.localeCompare(b)).forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;filterBrand.appendChild(o)});
-filterBrand.addEventListener('change',()=>{const b=filterBrand.value;filterModel.innerHTML='<option value="">جميع الموديلات</option>';const models=searchCatalog[b]||[];models.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;filterModel.appendChild(o)});filterModel.disabled=!b||!models.length;render()});
+function populateSearchOptions(){
+ const selectedBrand=filterBrand.value,selectedCity=filterCity.value;
+ const brands=[...new Set([...Object.keys(searchCatalog).filter(b=>b!=='Autre'),...listings.map(x=>String(x.brand||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+ filterBrand.innerHTML='<option value="">جميع الماركات</option>';
+ brands.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;filterBrand.appendChild(o)});
+ if(brands.includes(selectedBrand))filterBrand.value=selectedBrand;
+ const cities=[...new Set([...Object.values(moroccoRegions).flat(),...listings.map(x=>String(x.city||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+ filterCity.innerHTML='<option value="">جميع المدن</option>';
+ cities.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filterCity.appendChild(o)});
+ if(cities.includes(selectedCity))filterCity.value=selectedCity;
+ updateSearchModels();
+}
+function updateSearchModels(){
+ const b=filterBrand.value,selected=filterModel.value;
+ const models=[...new Set([...(searchCatalog[b]||[]),...listings.filter(x=>!b||String(x.brand||'').trim()===b).map(x=>String(x.model||'').trim()).filter(Boolean)])].sort((a,c)=>a.localeCompare(c));
+ filterModel.innerHTML='<option value="">جميع الموديلات</option>';
+ models.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;filterModel.appendChild(o)});
+ if(models.includes(selected))filterModel.value=selected;
+ filterModel.disabled=!b||!models.length;
+}
+filterBrand.addEventListener('change',()=>{updateSearchModels();render()});
 filterModel.addEventListener('change',render);
 $('brand').addEventListener('change',()=>{const b=$('brand').value, m=$('model');m.innerHTML='<option value="">اختار الموديل</option>';if(b==='Autre'){$('brandOther').classList.remove('hidden');$('modelOther').classList.remove('hidden');m.disabled=true;return;} $('brandOther').classList.add('hidden');$('modelOther').classList.add('hidden');(searchCatalog[b]||carModels[b]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;m.appendChild(o)});const o=document.createElement('option');o.value='Autre';o.textContent='موديل آخر';m.appendChild(o);m.disabled=false;});
 $('model').addEventListener('change',()=>{$('modelOther').classList.toggle('hidden',$('model').value!=='Autre')});
