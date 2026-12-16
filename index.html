@@ -167,6 +167,7 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 #cars .car .car-actions{gap:8px}
 #cars .car .details-btn{background:#eaf0f6;color:#17324d}
 #cars .car .whatsapp-contact{background:#16834a}
+#cars .car .report-contact{background:#fff4e5;color:#8a4b08;border:1px solid #f2d2a6;font-size:13px}
 .car-no-photo{height:190px;margin:-12px -12px 10px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf0f6,#dce7f1);color:#52677b;font-weight:750}
 .empty-results{grid-column:1/-1;text-align:center;padding:26px 18px}
 .empty-results button{margin-top:12px}
@@ -361,6 +362,13 @@ function sellerCall(car){
  if(!n||n.replace(/\D/g,'').length<9||n.replace(/\D/g,'').length>15){alert('رقم الهاتف ديال البائع غير صحيح.');return}
  trackEvent('phone_call_click');window.location.href='tel:'+n;
 }
+function reportListing(car){
+ if(!car||!car.id)return;
+ const title=[car.brand,car.model,car.year].filter(Boolean).join(' ');
+ const message='السلام عليكم، بغيت نبلغ على إعلان في Souk Auto Maroc.\nالسيارة: '+title+'\nالمدينة: '+(car.city||'غير محددة')+'\nالثمن: '+Number(car.price_mad||0).toLocaleString('fr-MA')+' DH\nرقم الإعلان: '+car.id+'\nسبب التبليغ: ';
+ const url='https://wa.me/212620910549?text='+encodeURIComponent(message);
+ window.open(url,'_blank','noopener,noreferrer');
+}
 const favoriteStorageKey='sam_favorite_cars_v1';
 function readFavorites(){try{return new Set(JSON.parse(localStorage.getItem(favoriteStorageKey)||'[]').map(String))}catch(_){return new Set()}}
 let favoriteCars=readFavorites();
@@ -395,7 +403,7 @@ function render(){
   let images=Array.isArray(x.image_urls)?x.image_urls.filter(Boolean):[];
   let currentImage=0;
   el.innerHTML=(images.length?'<div class="car-gallery"><img class="car-photo" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">'+(images.length>1?'<div class="gallery-controls"><button type="button" class="gallery-prev" aria-label="الصورة السابقة">❮</button><span class="gallery-count">1 / '+images.length+'</span><button type="button" class="gallery-next" aria-label="الصورة التالية">❯</button></div>':'')+'</div>':'<div class="car-no-photo" aria-label="لا توجد صورة للسيارة">🚘 صورة السيارة غير متوفرة</div>')+
-  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><div class="car-summary"><span>'+esc(x.year)+'</span><span>'+esc(x.city)+'</span><span>'+esc(x.fuel)+'</span><span>'+esc(x.transmission||'غير محدد')+'</span></div><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p class="car-description">'+esc(x.description||'لا يوجد وصف إضافي.')+'</p><div class="car-actions"><button type="button" class="details-btn">عرض التفاصيل</button><button type="button" class="favorite-btn" aria-pressed="'+(favoriteCars.has(String(x.id))?'true':'false')+'">'+(favoriteCars.has(String(x.id))?'♥ محفوظة':'♡ حفظ السيارة')+'</button><button type="button" class="compare-btn" aria-pressed="'+(compareCars.has(String(x.id))?'true':'false')+'">'+(compareCars.has(String(x.id))?'✓ تمت إضافتها للمقارنة':'＋ قارن السيارة')+'</button>'+((getSellerContact(x.phone).mode==='whatsapp'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="whatsapp-contact">تواصل مع البائع عبر واتساب</button>':'')+((getSellerContact(x.phone).mode==='phone'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="phone-contact secondary">اتصل بالبائع</button>':'')+'</div>';
+  '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><div class="car-summary"><span>'+esc(x.year)+'</span><span>'+esc(x.city)+'</span><span>'+esc(x.fuel)+'</span><span>'+esc(x.transmission||'غير محدد')+'</span></div><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p class="car-description">'+esc(x.description||'لا يوجد وصف إضافي.')+'</p><div class="car-actions"><button type="button" class="details-btn">عرض التفاصيل</button><button type="button" class="favorite-btn" aria-pressed="'+(favoriteCars.has(String(x.id))?'true':'false')+'">'+(favoriteCars.has(String(x.id))?'♥ محفوظة':'♡ حفظ السيارة')+'</button><button type="button" class="compare-btn" aria-pressed="'+(compareCars.has(String(x.id))?'true':'false')+'">'+(compareCars.has(String(x.id))?'✓ تمت إضافتها للمقارنة':'＋ قارن السيارة')+'</button>'+((getSellerContact(x.phone).mode==='whatsapp'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="whatsapp-contact">تواصل مع البائع عبر واتساب</button>':'')+((getSellerContact(x.phone).mode==='phone'||getSellerContact(x.phone).mode==='both')?'<button type="button" class="phone-contact secondary">اتصل بالبائع</button>':'')+'<button type="button" class="report-contact">تبليغ عن الإعلان</button></div>';
   if(images.length>1){
    const photo=el.querySelector('.car-photo'),count=el.querySelector('.gallery-count'),gallery=el.querySelector('.car-gallery');
    const showImage=()=>{setCarImageSource(photo,images[currentImage]);count.textContent=(currentImage+1)+' / '+images.length};
@@ -411,7 +419,7 @@ function render(){
   }else if(images.length===1){
    setCarImageSource(el.querySelector('.car-photo'),images[0]);
   }
-  const waButton=el.querySelector('.whatsapp-contact');if(waButton)waButton.onclick=()=>sellerWhatsApp(x);const callButton=el.querySelector('.phone-contact');if(callButton)callButton.onclick=()=>sellerCall(x);
+  const waButton=el.querySelector('.whatsapp-contact');if(waButton)waButton.onclick=()=>sellerWhatsApp(x);const callButton=el.querySelector('.phone-contact');if(callButton)callButton.onclick=()=>sellerCall(x);const reportButton=el.querySelector('.report-contact');if(reportButton)reportButton.onclick=()=>reportListing(x);
    el.querySelector('.details-btn').onclick=()=>openCarDetails(x);
    const favoriteButton=el.querySelector('.favorite-btn');if(favoriteButton)favoriteButton.onclick=()=>toggleFavorite(x.id);
   const compareButton=el.querySelector('.compare-btn');if(compareButton)compareButton.onclick=()=>toggleCompare(x.id);
