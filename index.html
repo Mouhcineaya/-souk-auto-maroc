@@ -595,12 +595,12 @@ $('favoritesToggle').onclick=()=>{showFavoritesOnly=!showFavoritesOnly;showRecen
 $('recentToggle').onclick=()=>{showRecentOnly=!showRecentOnly;showFavoritesOnly=false;render();$('count').scrollIntoView({behavior:'smooth',block:'start'});};
 $('clearCompareBtn').onclick=()=>{compareCars.clear();saveCompareCars();render()};
 ['filterCity','filterFuel','filterYear','filterTransmission','sort'].forEach(id=>$(id).addEventListener('change',render));
-$('minPrice').addEventListener('change',render);$('maxPrice').addEventListener('change',render);
+$('minPrice').addEventListener('input',render);$('maxPrice').addEventListener('input',render);
 document.querySelectorAll('[data-min][data-max]').forEach(button=>{button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>{
  $('minPrice').value=button.dataset.min;$('maxPrice').value=button.dataset.max;
  render();$('count').scrollIntoView({behavior:'smooth',block:'start'});
 })});
-$('resetFiltersBtn').onclick=()=>{['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';document.querySelectorAll('[data-min][data-max]').forEach(x=>x.classList.remove('active'));$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
+$('resetFiltersBtn').onclick=()=>{['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';document.querySelectorAll('[data-min][data-max]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 $('mobileHomeBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('mobileSearchBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
