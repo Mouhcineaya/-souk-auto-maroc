@@ -169,6 +169,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <footer class="muted">Souk Auto Maroc 🇲🇦 · منصة إعلانات السيارات بالمغرب<br>نشر السيارات وتصفحها والتواصل مع البائعين مجاني.<br><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/#aboutSoukAuto">من نحن</a></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/car-catalog.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let sb=null,user=null,listings=[],plans=[],selectedPlan=null,ownCars=[];
@@ -313,7 +314,7 @@ const searchCatalog=window.SAM_CAR_CATALOG||carModels;
 Object.keys(searchCatalog).filter(b=>b!=='Autre').sort((a,b)=>a.localeCompare(b)).forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;filterBrand.appendChild(o)});
 filterBrand.addEventListener('change',()=>{const b=filterBrand.value;filterModel.innerHTML='<option value="">جميع الموديلات</option>';const models=searchCatalog[b]||[];models.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;filterModel.appendChild(o)});filterModel.disabled=!b||!models.length;render()});
 filterModel.addEventListener('change',render);
-$('brand').addEventListener('change',()=>{const b=$('brand').value, m=$('model');m.innerHTML='<option value="">اختار الموديل</option>';if(b==='Autre'){$('brandOther').classList.remove('hidden');$('modelOther').classList.remove('hidden');m.disabled=true;return;} $('brandOther').classList.add('hidden');$('modelOther').classList.add('hidden');(carModels[b]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;m.appendChild(o)});const o=document.createElement('option');o.value='Autre';o.textContent='موديل آخر';m.appendChild(o);m.disabled=false;});
+$('brand').addEventListener('change',()=>{const b=$('brand').value, m=$('model');m.innerHTML='<option value="">اختار الموديل</option>';if(b==='Autre'){$('brandOther').classList.remove('hidden');$('modelOther').classList.remove('hidden');m.disabled=true;return;} $('brandOther').classList.add('hidden');$('modelOther').classList.add('hidden');(searchCatalog[b]||carModels[b]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;m.appendChild(o)});const o=document.createElement('option');o.value='Autre';o.textContent='موديل آخر';m.appendChild(o);m.disabled=false;});
 $('model').addEventListener('change',()=>{$('modelOther').classList.toggle('hidden',$('model').value!=='Autre')});
 $('publishBtn').onclick=async()=>{
  if(!user)return msg('addMsg','دخل للحساب أولاً');
@@ -367,7 +368,6 @@ async function updateAdminButton(){
 configure();
 window.addEventListener('load',()=>setTimeout(()=>trackEvent('page_view'),800));
 </script>
-<script src="/car-catalog.js"></script>
 <script>
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
