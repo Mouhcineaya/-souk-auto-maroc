@@ -596,6 +596,9 @@
   "Autre": []
 };
 
+  // مشاركة نفس الكتالوج مع قوائم البحث واستمارة إضافة السيارة.
+  window.SAM_CAR_CATALOG = catalog;
+
   // أسماء بديلة مطابقة للاختيارات الموجودة مسبقاً في index.html.
   catalog['Skoda'] = catalog['Škoda'];
   catalog['Seat'] = catalog['SEAT'];
