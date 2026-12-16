@@ -194,7 +194,7 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 #comparePanel td:first-child{font-weight:750;background:#f7f9fc;color:#344054}
 #cars .car .compare-btn{background:#eaf4ff;color:#15568b;border:1px solid #cfe3f5;font-size:13px;padding:9px 12px}
 #cars .car .compare-btn[aria-pressed="true"]{background:#15568b;color:#fff;border-color:#15568b}
-.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.photo-preview-item{display:flex;flex-direction:column;gap:4px;width:88px;font-size:12px;color:var(--muted,#667085)}.photo-preview-item img{width:88px;height:72px;object-fit:cover;border-radius:9px;border:1px solid #d0d5dd;background:#f2f4f7}</style>
+.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.photo-preview-item{display:flex;flex-direction:column;gap:4px;width:88px;font-size:12px;color:var(--muted,#667085)}.photo-preview-item img{width:88px;height:72px;object-fit:cover;border-radius:9px;border:1px solid #d0d5dd;background:#f2f4f7}.photo-remove{padding:5px 8px;border:1px solid #f0b4b4;border-radius:7px;background:#fff5f5;color:#b42318;font-size:12px;cursor:pointer}.photo-remove:focus-visible{outline:2px solid #12365b;outline-offset:2px}</style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 </head>
 <body><main class="wrap">
@@ -575,7 +575,7 @@ filterModel.addEventListener('change',render);
 $('brand').addEventListener('change',()=>{const b=$('brand').value, m=$('model');m.innerHTML='<option value="">اختار الموديل</option>';if(b==='Autre'){$('brandOther').classList.remove('hidden');$('modelOther').classList.remove('hidden');m.disabled=true;return;} $('brandOther').classList.add('hidden');$('modelOther').classList.add('hidden');(searchCatalog[b]||carModels[b]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;m.appendChild(o)});const o=document.createElement('option');o.value='Autre';o.textContent='موديل آخر';m.appendChild(o);m.disabled=false;});
 $('model').addEventListener('change',()=>{$('modelOther').classList.toggle('hidden',$('model').value!=='Autre')});
 let photoPreviewUrls=[];
-$('photos').addEventListener('change',()=>{
+const renderPhotoPreviews=()=>{
  const files=[...$('photos').files],preview=$('photoPreview');
  photoPreviewUrls.forEach(url=>URL.revokeObjectURL(url));photoPreviewUrls=[];
  preview.innerHTML='';
@@ -587,11 +587,18 @@ $('photos').addEventListener('change',()=>{
   const item=document.createElement('div');item.className='photo-preview-item';
   const img=document.createElement('img');img.src=url;img.alt='معاينة الصورة '+(index+1);
   const label=document.createElement('span');label.textContent='الصورة '+(index+1);
-  item.append(img,label);preview.appendChild(item);
+  const remove=document.createElement('button');remove.type='button';remove.className='photo-remove';remove.textContent='حذف';remove.setAttribute('aria-label','حذف الصورة '+(index+1));
+  remove.addEventListener('click',()=>{
+   const updated=new DataTransfer();
+   [...$('photos').files].forEach((f,i)=>{if(i!==index)updated.items.add(f)});
+   $('photos').files=updated.files;renderPhotoPreviews();
+  });
+  item.append(img,label,remove);preview.appendChild(item);
  });
- $('photoHint').textContent=files.length?files.length+' صور مختارة — تأكد منهم قبل نشر الإعلان.':'ما تختارت حتى صورة بعد.';
+ $('photoHint').textContent=files.length?files.length+' صور مختارة — تقدر تحذف أي صورة قبل النشر.':'ما تختارت حتى صورة بعد.';
  $('photoHint').style.color='';
-});
+};
+$('photos').addEventListener('change',renderPhotoPreviews);
 $('publishBtn').onclick=async()=>{
  if(!user)return msg('addMsg','دخل للحساب أولاً');
  const brand=($('brand').value==='Autre'?$('brandOther').value:$('brand').value).trim(),model=($('model').value==='Autre'?$('modelOther').value:$('model').value).trim(),year=Number($('year').value),price=Number($('price').value),city=$('city').value.trim(),phoneNumber=$('phone').value.trim(),contactMode=$('contactMethod').value,phone=contactMode+'|'+phoneNumber;
