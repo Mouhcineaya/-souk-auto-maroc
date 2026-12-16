@@ -586,7 +586,7 @@ const renderPhotoPreviews=()=>{
   const url=URL.createObjectURL(file);photoPreviewUrls.push(url);
   const item=document.createElement('div');item.className='photo-preview-item';
   const img=document.createElement('img');img.src=url;img.alt='معاينة الصورة '+(index+1);
-  const label=document.createElement('span');label.textContent='الصورة '+(index+1);
+  const label=document.createElement('span');label.textContent='الصورة '+(index+1)+' · '+(file.size/1024/1024).toFixed(2)+' MB';
   const remove=document.createElement('button');remove.type='button';remove.className='photo-remove';remove.textContent='حذف';remove.setAttribute('aria-label','حذف الصورة '+(index+1));
   remove.addEventListener('click',()=>{
    const updated=new DataTransfer();
@@ -595,7 +595,8 @@ const renderPhotoPreviews=()=>{
   });
   item.append(img,label,remove);preview.appendChild(item);
  });
- $('photoHint').textContent=files.length?files.length+' صور مختارة — تقدر تحذف أي صورة قبل النشر.':'ما تختارت حتى صورة بعد.';
+ const totalSize=files.reduce((sum,file)=>sum+file.size,0);
+ $('photoHint').textContent=files.length?files.length+' صور مختارة · الحجم الإجمالي '+(totalSize/1024/1024).toFixed(2)+' MB — تقدر تحذف أي صورة قبل النشر.':'ما تختارت حتى صورة بعد.';
  $('photoHint').style.color='';
 };
 $('photos').addEventListener('change',renderPhotoPreviews);
