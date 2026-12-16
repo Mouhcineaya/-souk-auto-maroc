@@ -101,6 +101,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #searchPanel{scroll-margin-top:12px}
 #searchPanel h3{display:flex;align-items:center;gap:8px}
 #searchBtn{min-height:50px;font-size:16px;box-shadow:0 5px 14px rgba(23,105,170,.18)}
+.search-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}
+.search-actions button{margin:0}
+@media(max-width:520px){.search-actions{grid-template-columns:1fr}.search-actions button{width:100%}}
 .panel{scroll-margin-top:12px}
 details{padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fbfdff}
 summary{font-weight:750;color:var(--navy);cursor:pointer}
@@ -155,11 +158,13 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <section class="panel" id="searchPanel"><h3>البحث على سيارة</h3><div class="row">
 <div><label>الماركة</label><select id="filterBrand"><option value="">جميع الماركات</option></select></div><div><label>الموديل</label><select id="filterModel" disabled><option value="">اختار الماركة أولاً</option></select></div><div><label>بحث إضافي</label><input id="searchText" placeholder="كتب اسم السيارة..."></div>
 <div><label>المدينة</label><select id="filterCity"><option value="">جميع المدن</option></select></div>
+<div><label>السنة</label><select id="filterYear"><option value="">جميع السنوات</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">1999</option><option value="1998">1998</option><option value="1997">1997</option><option value="1996">1996</option><option value="1995">1995</option><option value="1994">1994</option><option value="1993">1993</option><option value="1992">1992</option><option value="1991">1991</option><option value="1990">1990</option><option value="1989">1989</option><option value="1988">1988</option><option value="1987">1987</option><option value="1986">1986</option><option value="1985">1985</option><option value="1984">1984</option><option value="1983">1983</option><option value="1982">1982</option><option value="1981">1981</option><option value="1980">1980</option></select></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
+<div><label>ناقل الحركة</label><select id="filterTransmission"><option value="">الكل</option><option>Manuelle</option><option>Automatique</option></select></div>
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div>
 <div><label>الثمن من (درهم)</label><input id="minPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 40000"></div>
 <div><label>الثمن حتى (درهم)</label><input id="maxPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 67000"></div></div>
-<button id="searchBtn" type="button" style="width:100%;margin-top:8px">🔎 البحث عن السيارات</button>
+<div class="search-actions"><button id="searchBtn" type="button">🔎 البحث عن السيارات</button><button id="resetFiltersBtn" class="secondary" type="button">مسح جميع الفلاتر</button></div><p id="filterHint" class="muted" aria-live="polite">حدد المعايير اللي بغيتي ثم اضغط على البحث.</p>
 </section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
 <div id="carDetailsModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail-dialog">
 <div class="detail-head"><h2 id="detailTitle">تفاصيل السيارة</h2><button type="button" class="detail-close" id="closeCarDetails" aria-label="إغلاق">✕</button></div>
@@ -234,9 +239,11 @@ async function refresh(){
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
 function render(){
- let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value;
+ let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
  const minPrice=$('minPrice').value===''?null:Number($('minPrice').value),maxPrice=$('maxPrice').value===''?null:Number($('maxPrice').value);
-  arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel)&&(minPrice===null||Number(x.price_mad||0)>=minPrice)&&(maxPrice===null||Number(x.price_mad||0)<=maxPrice));
+ if(minPrice!==null&&maxPrice!==null&&minPrice>maxPrice){$('filterHint').textContent='تنبيه: الثمن الأدنى خاصو يكون أقل من أو يساوي الثمن الأعلى.';$('count').textContent='راجع مجال الثمن';$('cars').innerHTML='<div class="panel notice">الثمن من خاصو يكون أقل من الثمن حتى.</div>';return}
+ $('filterHint').textContent='تم العثور على '+arr.length+' سيارة حسب معايير البحث.';
+  arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel)&&(!year||String(x.year)===year)&&(!transmission||x.transmission===transmission)&&(minPrice===null||Number(x.price_mad||0)>=minPrice)&&(maxPrice===null||Number(x.price_mad||0)<=maxPrice));
  arr.sort((a,b)=>{const mode=$('sort').value;if(mode==='asc')return Number(a.price_mad||0)-Number(b.price_mad||0);if(mode==='desc')return Number(b.price_mad||0)-Number(a.price_mad||0);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
@@ -408,7 +415,9 @@ $('publishBtn').onclick=async()=>{
 };
 $('searchText').addEventListener('input',render);
  $('searchBtn').onclick=()=>{render();$('count').scrollIntoView({behavior:'smooth',block:'start'});};
-['filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('change',render));
+['filterCity','filterFuel','filterYear','filterTransmission','sort'].forEach(id=>$(id).addEventListener('change',render));
+$('minPrice').addEventListener('change',render);$('maxPrice').addEventListener('change',render);
+$('resetFiltersBtn').onclick=()=>{['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 $('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
