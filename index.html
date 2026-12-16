@@ -454,7 +454,7 @@ $('publishBtn').onclick=async()=>{
  const brand=($('brand').value==='Autre'?$('brandOther').value:$('brand').value).trim(),model=($('model').value==='Autre'?$('modelOther').value:$('model').value).trim(),year=Number($('year').value),price=Number($('price').value),city=$('city').value.trim(),phoneNumber=$('phone').value.trim(),contactMode=$('contactMethod').value,phone=contactMode+'|'+phoneNumber;
  const files=[...$('photos').files];
  if(!brand||!model||!city||!phoneNumber)return msg('addMsg','عمر الماركة والموديل والمدينة ورقم الهاتف.');
- const digits=phoneNumber.replace(/\\D/g,'');if(digits.length<9||digits.length>15)return msg('addMsg','دخل رقم هاتف صحيح فيه بين 9 و15 رقم.');
+ const digits=phoneNumber.replace(/\D/g,'');if(digits.length<9||digits.length>15)return msg('addMsg','دخل رقم هاتف صحيح فيه بين 9 و15 رقم.');
  if(!Number.isInteger(year)||year<1950||year>2035)return msg('addMsg','دخل سنة صنع صحيحة.');
  if(!Number.isFinite(price)||price<=0)return msg('addMsg','دخل ثمن صحيح بالدرهم.');
  if(files.length>5)return msg('addMsg','اختار حتى 5 صور فقط.');
