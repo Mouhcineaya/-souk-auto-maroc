@@ -603,6 +603,9 @@
   catalog['Skoda'] = catalog['Škoda'];
   catalog['Seat'] = catalog['SEAT'];
   catalog['Mini'] = catalog['MINI'];
+  catalog['Range Rover'] = catalog['Land Rover'].filter(function (model) {
+    return model.startsWith('Range Rover');
+  });
 
   // أضف الماركات الناقصة دون تكرار الاختيارات الموجودة.
   Object.keys(catalog).forEach(function (brand) {
@@ -614,6 +617,15 @@
       option.textContent = brand;
       brandSelect.appendChild(option);
     }
+  });
+
+  // وحّد الكتابة باش ما تبانش نفس الماركة أكثر من مرة (Seat/SEAT مثلاً).
+  const seenBrands = new Set();
+  Array.from(brandSelect.options).forEach(function (option) {
+    const normalized = option.textContent.trim().normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+    if (seenBrands.has(normalized)) option.remove();
+    else seenBrands.add(normalized);
   });
 
   function fillModels() {
