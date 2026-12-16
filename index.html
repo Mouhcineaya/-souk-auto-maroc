@@ -313,7 +313,7 @@ function render(){
 }
 let detailImages=[],detailImageIndex=0,detailCar=null;
 function openCarDetails(car){
- detailCar=car;detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
+ detailCar=car;const contactMode=getSellerContact(car.phone).mode;$('detailWhatsapp').style.display=(contactMode==='whatsapp'||contactMode==='both')?'block':'none';$('detailCall').style.display=(contactMode==='phone'||contactMode==='both')?'block':'none';detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
  $('detailTitle').textContent=(car.brand||'')+' '+(car.model||'');
  $('detailPrice').textContent=Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
  $('detailSpecs').innerHTML=[['السنة',car.year||'غير محددة'],['المدينة',car.city||'غير محددة'],['الوقود',car.fuel||'غير محدد'],['ناقل الحركة',car.transmission||'غير محدد']].map(([k,v])=>'<div class="detail-spec"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
