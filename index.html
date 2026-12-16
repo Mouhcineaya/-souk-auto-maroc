@@ -103,6 +103,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #searchBtn{min-height:50px;font-size:16px;box-shadow:0 5px 14px rgba(23,105,170,.18)}
 .search-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}
 .search-actions button{margin:0}
+.quick-price{margin:8px 0 14px}.quick-price-buttons{display:flex;flex-wrap:wrap;gap:7px}.quick-price-buttons button{margin:0;font-size:13px;padding:10px 12px}
+.quick-price-buttons button.active{background:#1769aa;color:#fff}
 @media(max-width:520px){.search-actions{grid-template-columns:1fr}.search-actions button{width:100%}}
 .panel{scroll-margin-top:12px}
 details{padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fbfdff}
@@ -164,6 +166,12 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div>
 <div><label>الثمن من (درهم)</label><input id="minPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 40000"></div>
 <div><label>الثمن حتى (درهم)</label><input id="maxPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 67000"></div></div>
+<div class="quick-price"><label>اختار مجال الثمن بسرعة</label><div class="quick-price-buttons">
+<button type="button" class="secondary" data-min="40000" data-max="67000">40,000 – 67,000 DH</button>
+<button type="button" class="secondary" data-min="67000" data-max="100000">67,000 – 100,000 DH</button>
+<button type="button" class="secondary" data-min="100000" data-max="150000">100,000 – 150,000 DH</button>
+<button type="button" class="secondary" data-min="150000" data-max="250000">150,000 – 250,000 DH</button>
+</div></div>
 <div class="search-actions"><button id="searchBtn" type="button">🔎 البحث عن السيارات</button><button id="resetFiltersBtn" class="secondary" type="button">مسح جميع الفلاتر</button></div><p id="filterHint" class="muted" aria-live="polite">حدد المعايير اللي بغيتي ثم اضغط على البحث.</p>
 </section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
 <div id="carDetailsModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail-dialog">
@@ -437,7 +445,12 @@ $('searchText').addEventListener('input',render);
  $('searchBtn').onclick=()=>{render();$('count').scrollIntoView({behavior:'smooth',block:'start'});};
 ['filterCity','filterFuel','filterYear','filterTransmission','sort'].forEach(id=>$(id).addEventListener('change',render));
 $('minPrice').addEventListener('change',render);$('maxPrice').addEventListener('change',render);
-$('resetFiltersBtn').onclick=()=>{['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
+document.querySelectorAll('[data-min][data-max]').forEach(button=>button.addEventListener('click',()=>{
+ $('minPrice').value=button.dataset.min;$('maxPrice').value=button.dataset.max;
+ document.querySelectorAll('[data-min][data-max]').forEach(x=>x.classList.toggle('active',x===button));
+ render();$('count').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+$('resetFiltersBtn').onclick=()=>{['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';document.querySelectorAll('[data-min][data-max]').forEach(x=>x.classList.remove('active'));$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 $('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
