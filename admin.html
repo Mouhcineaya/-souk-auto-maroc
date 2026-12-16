@@ -18,8 +18,10 @@ function msg(s,k=''){$('message').textContent=s;$('message').className='meta '+k
 function loginMsg(s){$('loginMsg').textContent=s}
 function statusName(s){return({pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',sold:'مباع'})[s]||s}
 function connect(){let c={};try{c=JSON.parse(localStorage.getItem('sam_config')||'{}')}catch{}
- if(!c.url||!c.key){loginMsg('ما لقيناش إعداد Supabase المحفوظ في نفس الموقع. افتح الصفحة الرئيسية أولاً وسجّل إعدادات الاتصال، ثم أعد فتح لوحة الإدارة.');return false}
- try{sb=window.supabase.createClient(c.url,c.key);return true}catch(e){loginMsg('تعذر إعداد الاتصال: '+e.message);return false}}
+ const url=c.url||'https://coazpbxduyeiebwaztlu.supabase.co';
+ const key=c.key||'sb_publishable_qzXOYgtIqvFEHatC1Fxi7Q_2zazjHAu';
+ if(!url||!key){loginMsg('إعدادات الاتصال بقاعدة البيانات غير متوفرة.');return false}
+ try{sb=window.supabase.createClient(url,key);return true}catch(e){loginMsg('تعذر إعداد الاتصال: '+e.message);return false}}
 async function init(){if(!connect())return;const {data:{session},error}=await sb.auth.getSession();if(error){loginMsg(error.message);return}if(session)await verifyAdmin()}
 async function verifyAdmin(){const {data,error}=await sb.rpc('is_sam_admin');if(error||data!==true){loginMsg('هذا الحساب ليس مسؤولاً بعد، أو إعداد الحماية لم يكتمل.');await sb.auth.signOut();return}$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await load();await loadServiceData()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();if(!sb&&!connect())return;const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){loginMsg('تعذر تسجيل الدخول: '+error.message);return}await verifyAdmin()};
