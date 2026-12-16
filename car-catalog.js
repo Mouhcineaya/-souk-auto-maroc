@@ -623,7 +623,7 @@
   const seenBrands = new Set();
   Array.from(brandSelect.options).forEach(function (option) {
     const normalized = option.textContent.trim().normalize('NFD')
-      .replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (seenBrands.has(normalized)) option.remove();
     else seenBrands.add(normalized);
   });
