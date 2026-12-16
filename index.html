@@ -194,6 +194,15 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 #comparePanel td:first-child{font-weight:750;background:#f7f9fc;color:#344054}
 #cars .car .compare-btn{background:#eaf4ff;color:#15568b;border:1px solid #cfe3f5;font-size:13px;padding:9px 12px}
 #cars .car .compare-btn[aria-pressed="true"]{background:#15568b;color:#fff;border-color:#15568b}
+/* احترام إعداد تقليل الحركة وتحسين تجربة اللمس */
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media (hover:none){
+ #cars .car:hover{transform:none;box-shadow:var(--shadow)}
+ button:hover{transform:none}
+}
 .photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.photo-preview-item{display:flex;flex-direction:column;gap:4px;width:88px;font-size:12px;color:var(--muted,#667085)}.photo-preview-item img{width:88px;height:72px;object-fit:cover;border-radius:9px;border:1px solid #d0d5dd;background:#f2f4f7}.photo-remove{padding:5px 8px;border:1px solid #f0b4b4;border-radius:7px;background:#fff5f5;color:#b42318;font-size:12px;cursor:pointer}.photo-remove:focus-visible{outline:2px solid #12365b;outline-offset:2px}</style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 </head>
