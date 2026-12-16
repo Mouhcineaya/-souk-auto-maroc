@@ -396,6 +396,7 @@ function render(){
    const favoriteButton=el.querySelector('.favorite-btn');if(favoriteButton)favoriteButton.onclick=()=>toggleFavorite(x.id);
   const compareButton=el.querySelector('.compare-btn');if(compareButton)compareButton.onclick=()=>toggleCompare(x.id);
   $('cars').appendChild(el);
+  const cardPhoto=el.querySelector('.car-photo');if(cardPhoto)setCarImageSource(cardPhoto,images[currentImage]);
  }
  const emptyReset=$('cars').querySelector('.empty-reset');if(emptyReset)emptyReset.onclick=()=>$('resetFiltersBtn').click();
  renderComparison();
