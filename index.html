@@ -239,7 +239,7 @@ async function refresh(){
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
 function render(){
- let arr=[...listings],norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/\\s+/g,' ').trim(),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
+ let arr=[...listings],norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim(),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value,year=$('filterYear').value,transmission=$('filterTransmission').value;
  const minPrice=$('minPrice').value===''?null:Number($('minPrice').value),maxPrice=$('maxPrice').value===''?null:Number($('maxPrice').value);
  if((minPrice!==null&&(!Number.isFinite(minPrice)||minPrice<0))||(maxPrice!==null&&(!Number.isFinite(maxPrice)||maxPrice<0))){$('filterHint').textContent='دخل ثمن صحيح وما يكونش سالب.';$('count').textContent='راجع الثمن';$('cars').innerHTML='<div class="panel notice">تأكد من قيمة الثمن.</div>';return}
  if(minPrice!==null&&maxPrice!==null&&minPrice>maxPrice){$('filterHint').textContent='تنبيه: الثمن الأدنى خاصو يكون أقل من أو يساوي الثمن الأعلى.';$('count').textContent='راجع مجال الثمن';$('cars').innerHTML='<div class="panel notice">الثمن من خاصو يكون أقل من الثمن حتى.</div>';return}
