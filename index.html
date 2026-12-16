@@ -230,7 +230,7 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <div class="detail-head"><h2 id="detailTitle">تفاصيل السيارة</h2><button type="button" class="detail-close" id="closeCarDetails" aria-label="إغلاق">✕</button></div>
 <div id="detailGallery"></div><div class="detail-price" id="detailPrice"></div><div class="detail-specs" id="detailSpecs"></div>
 <h3>وصف السيارة</h3><p class="detail-description" id="detailDescription"></p>
-<div id="detailContactActions" class="car-actions"><button type="button" id="detailWhatsapp" style="width:100%;background:#16834a">تواصل مع البائع عبر واتساب</button><button type="button" id="detailCall" class="secondary" style="width:100%">اتصل بالبائع</button></div>
+<div id="detailContactActions" class="car-actions"><button type="button" id="shareCarBtn" class="secondary" style="width:100%">مشاركة إعلان السيارة</button><button type="button" id="detailWhatsapp" style="width:100%;background:#16834a">تواصل مع البائع عبر واتساب</button><button type="button" id="detailCall" class="secondary" style="width:100%">اتصل بالبائع</button></div>
 </div></div>
 
 <section class="panel" id="aboutSoukAuto">
@@ -303,6 +303,8 @@ async function refresh(){
  $('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
  const r=await sb.from('car_listings').select('*').eq('status','approved').order('created_at',{ascending:false});
  if(r.error)throw r.error;listings=r.data||[];populateSearchOptions();render();
+ const sharedCarId=new URLSearchParams(location.search).get('car');
+ if(sharedCarId){const sharedCar=listings.find(x=>String(x.id)===sharedCarId);if(sharedCar)openCarDetails(sharedCar);}
  setStatus('التطبيق متصل بقاعدة البيانات.');
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
@@ -375,6 +377,18 @@ function openCarDetails(car){
  $('detailSpecs').innerHTML=[['السنة',car.year||'غير محددة'],['المدينة',car.city||'غير محددة'],['الوقود',car.fuel||'غير محدد'],['ناقل الحركة',car.transmission||'غير محدد'],['تاريخ النشر',publishedText]].map(([k,v])=>'<div class="detail-spec"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
  $('detailDescription').textContent=car.description||'ما كاين حتى وصف إضافي.';
  renderDetailGallery();$('carDetailsModal').classList.remove('hidden');document.body.style.overflow='hidden';$('closeCarDetails').focus();
+ const shareButton=$('shareCarBtn');if(shareButton)shareButton.onclick=()=>shareCarListing(car);
+}
+async function shareCarListing(car){
+ if(!car||!car.id)return;
+ const shareUrl=new URL(location.pathname,location.origin);shareUrl.searchParams.set('car',String(car.id));
+ const title=((car.brand||'')+' '+(car.model||'')).trim()||'سيارة للبيع';
+ const text='شوف هاد السيارة فـ Souk Auto Maroc: '+title+' بثمن '+Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
+ try{
+  if(navigator.share){await navigator.share({title,text,url:shareUrl.href});return}
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(shareUrl.href);alert('تنسخ رابط الإعلان. تقدر دابا تصيفطو لأي واحد.');return}
+  window.prompt('نسخ رابط الإعلان:',shareUrl.href);
+ }catch(e){if(e&&e.name!=='AbortError')window.prompt('نسخ رابط الإعلان:',shareUrl.href)}
 }
 function renderDetailGallery(){
  const box=$('detailGallery');
