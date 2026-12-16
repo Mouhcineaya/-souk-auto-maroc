@@ -128,7 +128,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div><label>الماركة</label><select id="filterBrand"><option value="">جميع الماركات</option></select></div><div><label>الموديل</label><select id="filterModel" disabled><option value="">اختار الماركة أولاً</option></select></div><div><label>بحث إضافي</label><input id="searchText" placeholder="كتب اسم السيارة..."></div>
 <div><label>المدينة</label><select id="filterCity"><option value="">جميع المدن</option></select></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
-<div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
+<div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div>
+<div><label>الثمن من (درهم)</label><input id="minPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 40000"></div>
+<div><label>الثمن حتى (درهم)</label><input id="maxPrice" type="number" min="0" inputmode="numeric" placeholder="مثلاً 67000"></div></div>
 <button id="searchBtn" type="button" style="width:100%;margin-top:8px">🔎 البحث عن السيارات</button>
 </section><div id="status" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة</h3><section id="cars"></section>
 
@@ -199,7 +201,8 @@ async function refresh(){
 }
 function render(){
  let arr=[...listings],norm=v=>String(v||'').toLowerCase().trim().replace(/[أإآ]/g,'ا'),q=norm($('searchText').value),brand=norm($('filterBrand').value),model=norm($('filterModel').value),city=norm($('filterCity').value),fuel=$('filterFuel').value;
- arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel));
+ const minPrice=$('minPrice').value===''?null:Number($('minPrice').value),maxPrice=$('maxPrice').value===''?null:Number($('maxPrice').value);
+  arr=arr.filter(x=>(!q||norm((x.brand||'')+' '+(x.model||'')).includes(q))&&(!brand||norm(x.brand)===brand)&&(!model||norm(x.model).includes(model))&&(!city||norm(x.city)===city)&&(!fuel||x.fuel===fuel)&&(minPrice===null||Number(x.price_mad||0)>=minPrice)&&(maxPrice===null||Number(x.price_mad||0)<=maxPrice));
  arr.sort((a,b)=>{const mode=$('sort').value;if(mode==='asc')return Number(a.price_mad||0)-Number(b.price_mad||0);if(mode==='desc')return Number(b.price_mad||0)-Number(a.price_mad||0);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
