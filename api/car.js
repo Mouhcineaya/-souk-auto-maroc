@@ -59,7 +59,8 @@ module.exports = async function handler(req, res) {
     const city = car.city || 'المغرب';
     const priceNumber = Number(car.price_mad);
     const price = Number.isFinite(priceNumber) ? priceNumber.toLocaleString('fr-MA') : '';
-    const title = [titleName, year, 'للبيع في', city, price ? 'بثمن ' + price + ' درهم' : '', '| Souk Auto Maroc'].filter(Boolean).join(' ');
+    const titleCore = [titleName, year, 'في', city].filter(Boolean).join(' ');
+    const title = (titleCore.length > 42 ? titleCore.slice(0, 42).trim() : titleCore) + ' | Souk Auto Maroc';
     const rawDescription = String(car.description || 'شاهد معلومات السيارة وتواصل مع البائع عبر Souk Auto Maroc.').replace(/\s+/g, ' ').trim();
     const description = ('إعلان ' + titleName + ' سنة ' + year + ' للبيع في ' + city + ' بالمغرب. ' +
       (price ? 'الثمن ' + price + ' درهم. ' : '') + rawDescription).slice(0, 280);
@@ -103,9 +104,11 @@ module.exports = async function handler(req, res) {
       '</head><body><main><p><a href="/">Souk Auto Maroc 🇲🇦</a></p><h1>' + escapeHtml(titleName + ' ' + year + ' للبيع في ' + city) + '</h1>' +
       photoHtml + (price ? '<p class="price">' + escapeHtml(price) + ' DH</p>' : '') +
       '<h2>معلومات السيارة</h2><ul>' + detailHtml + '</ul>' +
-      (car.description ? '<h2>وصف السيارة</h2><p>' + escapeHtml(car.description) + '</p>' : '') +
+      (car.description ? '<h2>وصف السيارة</h2><p>' + escapeHtml(car.description) + '</p>' : '<h2>وصف السيارة</h2><p>لم يضف البائع وصفاً إضافياً لهذه السيارة. يمكنك التواصل معه لمعرفة حالتها والتفاصيل التي تهمك.</p>') +
+      '<h2>معلومات مهمة قبل الشراء</h2><p>قبل الاتفاق على شراء ' + escapeHtml(titleName) + '، تأكد من مطابقة معلومات الإعلان مع وثائق السيارة، واطلب معاينتها وتجربتها وفحصها لدى مختص. تحقق من حالة المحرك والهيكل والعداد، واسأل عن الصيانة والحوادث السابقة إن وجدت.</p>' +
+      '<h2>السيارة في ' + escapeHtml(city) + '</h2><p>هذا الإعلان مخصص لسيارة معروضة في ' + escapeHtml(city) + ' بالمغرب. الثمن والمواصفات المعروضة مصدرها بيانات الإعلان، ومن الأفضل تأكيد توفر السيارة والثمن النهائي مباشرة مع البائع قبل التنقل أو دفع أي مبلغ.</p>' +
       '<p><a class="cta" href="' + escapeHtml(appLink) + '">فتح الإعلان والتواصل مع البائع</a></p>' +
-      '<p>تصفح سيارات للبيع في مختلف مدن المغرب على <a href="/">Souk Auto Maroc</a>.</p></main></body></html>';
+      '<nav aria-label="روابط مفيدة"><p><a href="/">تصفح جميع السيارات للبيع في المغرب</a></p><p><a href="/souk-auto-maroc.html">دليل شراء سيارة مستعملة في المغرب</a></p><p><a href="/vendre-voiture-maroc.html">دليل بيع سيارتك في المغرب</a></p></nav></main></body></html>';
 
     return sendPage(res, 200, req.method === 'HEAD' ? '' : html);
   } catch (error) {
