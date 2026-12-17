@@ -10,6 +10,12 @@
 <section id="login" class="panel"><h2>دخول المسؤول</h2><p class="meta">دخل بنفس البريد وكلمة المرور اللي كتستعمل في التطبيق. خاص الحساب يكون مضافاً للمسؤولين في Supabase.</p><form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"><p><button class="primary">تسجيل الدخول</button></p></form><p id="loginMsg" class="meta"></p></section>
 <section id="dashboard" class="hidden"><div class="panel"><div class="toolbar" style="justify-content:space-between"><h2>مراجعة إعلانات السيارات</h2><button class="dark" id="refresh">تحديث</button></div><div class="stats"><div class="stat"><span class="meta">قيد المراجعة</span><b id="pendingCount">—</b></div><div class="stat"><span class="meta">مقبولة</span><b id="approvedCount">—</b></div><div class="stat"><span class="meta">مرفوضة</span><b id="rejectedCount">—</b></div></div></div><div class="panel"><div class="row"><div><label>الحالة</label><select id="statusFilter"><option value="pending">قيد المراجعة</option><option value="approved">مقبولة</option><option value="rejected">مرفوضة</option><option value="sold">مباعة</option><option value="all">الكل</option></select></div><div><label>الماركة</label><select id="brandFilter"><option value="">جميع الماركات</option></select></div><div><label>المدينة</label><select id="cityFilter"><option value="">جميع المدن</option></select></div><div><label for="search">البحث على السيارات</label><div class="searchbar"><input id="search" placeholder="الماركة أو الموديل أو المدينة"><button type="button" class="primary" id="searchCars">بحث</button></div></div></div><div class="toolbar" style="justify-content:space-between;margin-top:8px"><div id="filterSummary" class="meta" aria-live="polite">جميع الإعلانات</div><button type="button" class="light" id="clearFilters">مسح الفلاتر</button></div><div id="message" class="meta" style="margin-top:10px"></div><div id="listings"></div></div>
 <div class="panel"><h2>إدارة الخدمات المدفوعة</h2><p class="meta">إعلان الشركة أو المحل: 50 درهم لمدة 30 يوم. كيبقى قيد المراجعة حتى يتأكد الأداء يدوياً خارج التطبيق. ما كاينش دفع إلكتروني تلقائي.</p><div class="toolbar"><button class="dark" data-tab="business">إعلانات الشركات والمحلات</button><button class="light" data-tab="payments">سجل الأداءات</button></div><div id="serviceMessage" class="meta" style="margin-top:10px"></div><div id="serviceRecords"></div></div>
+<div class="panel">
+<h2>تحسين الصور القديمة ديال السيارات</h2>
+<p class="meta">ضغط الصور القديمة الكبيرة وتحويلها إلى WebP باش تفتح الإعلانات بسرعة. الصور الأصلية كتبقى محفوظة كنسخة احتياطية، وما كيتبدل حتى إعلان إلا من بعد نجاح رفع الصورة الجديدة.</p>
+<div class="toolbar"><button type="button" class="dark" id="optimizeOldImages">تحسين الصور القديمة دابا</button><span id="imageOptimizeStatus" class="meta" aria-live="polite">جاهز — خاصك تضغط على الزر لبدء العملية.</span></div>
+<div style="height:9px;background:#edf1f5;border-radius:99px;overflow:hidden;margin-top:12px"><div id="imageOptimizeProgress" style="height:100%;width:0;background:#16834a;transition:width .2s"></div></div>
+</div>
 </section>
 <div class="notice">الحماية: الدخول وحده ما كافيش؛ Supabase كيتحقق من صلاحية المسؤول. لا تشارك كلمة المرور، ولا تضع Secret أو service_role key في الموقع.</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
@@ -91,6 +97,83 @@ async function moderateService(key,id,status){
  $('serviceMessage').textContent='جاري تحديث الطلب...';const {error}=await sb.from('commercial_ads').update({status}).eq('id',id);
  $('serviceMessage').textContent=error?'تعذر تحديث الطلب: '+error.message:(status==='approved'?'تم قبول الإعلان التجاري.':'تم رفض الطلب.');await loadServiceData();
 }
+
+async function optimizeOneOldCarImage(url,listingId,index,adminId){
+ const base='https://coazpbxduyeiebwaztlu.supabase.co/storage/v1/object/public/car-images/';
+ if(typeof url!=='string'||!url.startsWith(base))return null;
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('تعذر تحميل صورة قديمة');
+ const original=await response.blob();
+ if(!['image/jpeg','image/png'].includes(original.type)||original.size<180*1024)return null;
+ if(typeof createImageBitmap!=='function')throw new Error('المتصفح لا يدعم ضغط الصور');
+ const bitmap=await createImageBitmap(original);
+ const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const context=canvas.getContext('2d');
+ if(!context){bitmap.close?.();throw new Error('تعذر تجهيز الصورة')}
+ context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+ context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const optimized=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.76));
+ if(!optimized||optimized.size>=original.size*0.9)return null;
+ const path=adminId+'/optimized/'+listingId+'-'+index+'-'+crypto.randomUUID()+'.webp';
+ const {error:uploadError}=await sb.storage.from('car-images').upload(path,optimized,{contentType:'image/webp',cacheControl:'31536000',upsert:false});
+ if(uploadError)throw uploadError;
+ return {url:sb.storage.from('car-images').getPublicUrl(path).data.publicUrl,path,before:original.size,after:optimized.size};
+}
+async function optimizeOldCarImages(){
+ const button=$('optimizeOldImages'),status=$('imageOptimizeStatus'),bar=$('imageOptimizeProgress');
+ if(button.disabled)return;
+ const {data:userData,error:userError}=await sb.auth.getUser();
+ const adminId=userData?.user?.id;
+ if(userError||!adminId){status.textContent='تعذر تحديد حساب المسؤول. عاود تسجيل الدخول.';return}
+ if(!confirm('غادي نضغط الصور القديمة الكبيرة ونبدل روابطها بعد نجاح الرفع. الصور الأصلية غادي تبقى محفوظة. واش نبدأ؟'))return;
+ button.disabled=true;button.textContent='جاري التحسين...';
+ let offset=0,processed=0,optimizedCount=0,skipped=0,failed=0,saved=0,totalRows=0;
+ try{
+  while(true){
+   const {data:list,error:queryError}=await sb.from('car_listings').select('id,image_urls').order('created_at',{ascending:false}).range(offset,offset+199);
+   if(queryError)throw queryError;
+   if(!list||!list.length)break;
+   totalRows+=list.length;
+   for(const listing of list){
+    const oldUrls=Array.isArray(listing.image_urls)?listing.image_urls:[];
+    const newUrls=[...oldUrls],uploaded=[];
+    let changed=false;
+    for(let i=0;i<oldUrls.length;i++){
+     const oldUrl=oldUrls[i];
+     try{
+      status.textContent='كنفحص الصور... إعلانات تمت معالجتها: '+processed+' · صور محسنة: '+optimizedCount;
+      const result=await optimizeOneOldCarImage(oldUrl,listing.id,i,adminId);
+      if(result){newUrls[i]=result.url;uploaded.push(result);changed=true;saved+=result.before-result.after;optimizedCount++;}
+      else skipped++;
+     }catch(e){failed++;}
+    }
+    if(changed){
+     const {error:updateError}=await sb.from('car_listings').update({image_urls:newUrls}).eq('id',listing.id);
+     if(updateError){
+      await sb.storage.from('car-images').remove(uploaded.map(x=>x.path));
+      failed+=uploaded.length;optimizedCount-=uploaded.length;
+     }
+    }
+    processed++;
+    const progress=Math.min(100,Math.round((offset+processed)/(offset+list.length)*100));
+    bar.style.width=progress+'%';
+   }
+   offset+=list.length;
+   if(list.length<200)break;
+  }
+  bar.style.width='100%';
+  status.textContent='سالات العملية: '+optimizedCount+' صورة محسنة، '+skipped+' صورة ما محتاجاش للتحسين، '+failed+' تعذر معالجتها. تم توفير حوالي '+(saved/1024/1024).toFixed(2)+' MB.';
+  await load();
+ }catch(e){
+  status.textContent='توقفت العملية بسبب خطأ: '+(e.message||String(e))+'. الصور التي تمت معالجتها بنجاح بقات محفوظة.';
+ }finally{
+  button.disabled=false;button.textContent='إعادة فحص الصور القديمة';
+ }
+}
+$('optimizeOldImages').onclick=optimizeOldCarImages;
 
 init();
 </script></body></html>
