@@ -87,10 +87,40 @@ module.exports = async function handler(req, res) {
       ? '<img src="' + escapeHtml(imageUrl) + '" alt="صورة ' + escapeHtml(titleName) + ' للبيع في ' + escapeHtml(city) + '" width="900" height="600" loading="eager" fetchpriority="high" decoding="async">'
       : '<div class="no-photo">🚘 صورة السيارة غير متوفرة</div>';
 
+    const structuredData = JSON.stringify([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Vehicle',
+        name: titleName + (year ? ' ' + year : ''),
+        brand: car.brand ? { '@type': 'Brand', name: car.brand } : undefined,
+        model: car.model || undefined,
+        fuelType: car.fuel || undefined,
+        vehicleTransmission: car.transmission || undefined,
+        description: rawDescription,
+        image: imageUrl,
+        url: canonical,
+        offers: priceNumber > 0 ? {
+          '@type': 'Offer',
+          url: canonical,
+          price: priceNumber,
+          priceCurrency: 'MAD',
+          availability: 'https://schema.org/InStock'
+        } : undefined
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: SITE_URL + '/' },
+          { '@type': 'ListItem', position: 2, name: titleName + (year ? ' ' + year : '') + ' في ' + city, item: canonical }
+        ]
+      }
+    ]).replace(/</g, '\\u003c');
+
     const html = '<!doctype html><html lang="ar" dir="rtl"><head>' +
       '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<link rel="preconnect" href="https://coazpbxduyeiebwaztlu.supabase.co" crossorigin>' +
-      '<meta name="robots" content="index,follow,max-image-preview:large">' +
+      '<meta name="robots" content="index,follow,max-image-preview:large">' +\n      '<script type="application/ld+json">' + structuredData + '</script>' +
       '<title>' + escapeHtml(title) + '</title>' +
       '<meta name="description" content="' + escapeHtml(description) + '">' +
       '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
