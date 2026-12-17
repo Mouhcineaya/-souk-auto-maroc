@@ -1,1 +1,8 @@
-{}
+{
+  "rewrites": [
+    {
+      "source": "/car/:id",
+      "destination": "/api/car?id=:id"
+    }
+  ]
+}
