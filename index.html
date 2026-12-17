@@ -566,6 +566,7 @@ $('submitService').onclick=async()=>{
   if(!name||!title||!phone)throw Error('عمر اسم النشاط وعنوان الإعلان ورقم التواصل.');
   const result=await sb.from('commercial_ads').insert({user_id:user.id,plan_id:selectedPlan.id,business_name:name,title,description:$('businessDescription').value.trim(),image_url:$('businessImage').value.trim()||null,contact_phone:phone,city:$('businessCity').value.trim()||null,status:'pending'});
   if(result.error)throw result.error;
+  trackEvent('commercial_ad_submit');
   const serviceName='إعلان شركة أو محل';
   const detail=name;
   const waText=`السلام عليكم، أرسلت طلب خدمة في Souk Auto Maroc. الخدمة: ${serviceName}. التفاصيل: ${detail}. العرض: ${selectedPlan.name}. المبلغ: ${Number(selectedPlan.price_mad)} DH. المرجو إرسال طريقة الأداء.`;
@@ -748,8 +749,12 @@ $('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
 const visitorId=(()=>{try{let id=localStorage.getItem('sam_visitor_id');if(!id){id=crypto.randomUUID();localStorage.setItem('sam_visitor_id',id)}return id}catch(_){return crypto.randomUUID()}})();
 async function trackEvent(eventType){
+ // Send the event to GA4 independently from the optional Supabase visitor_events table.
+ if(typeof window.gtag==='function'){
+  window.gtag('event',eventType,{page_path:location.pathname,page_title:document.title});
+ }
  if(!sb)return;
- try{await sb.from('visitor_events').insert({visitor_id:visitorId,event_type:eventType,page_path:location.pathname})}catch(e){console.debug('Analytics not configured:',e.message)}
+ try{await sb.from('visitor_events').insert({visitor_id:visitorId,event_type:eventType,page_path:location.pathname})}catch(e){console.debug('Optional visitor_events table not configured:',e.message)}
 }
 async function updateAdminButton(){
  const b=$('adminBtn');
