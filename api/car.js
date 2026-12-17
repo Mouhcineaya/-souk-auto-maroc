@@ -84,7 +84,7 @@ module.exports = async function handler(req, res) {
       return '<li><strong>' + escapeHtml(item[0]) + ':</strong> ' + escapeHtml(item[1]) + '</li>';
     }).join('');
     const photoHtml = image
-      ? '<img src="' + escapeHtml(imageUrl) + '" alt="صورة ' + escapeHtml(titleName) + ' للبيع في ' + escapeHtml(city) + '" width="900" height="600">'
+      ? '<img src="' + escapeHtml(imageUrl) + '" alt="صورة ' + escapeHtml(titleName) + ' للبيع في ' + escapeHtml(city) + '" width="900" height="600" loading="eager" fetchpriority="high" decoding="async">'
       : '<div class="no-photo">🚘 صورة السيارة غير متوفرة</div>';
 
     const html = '<!doctype html><html lang="ar" dir="rtl"><head>' +
