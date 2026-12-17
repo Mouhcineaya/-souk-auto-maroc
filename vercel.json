@@ -3,6 +3,10 @@
     {
       "source": "/car/:id",
       "destination": "/api/car?id=:id"
+    },
+    {
+      "source": "/sitemap-cars.xml",
+      "destination": "/api/car-sitemap"
     }
   ]
 }
