@@ -120,7 +120,8 @@ module.exports = async function handler(req, res) {
     const html = '<!doctype html><html lang="ar" dir="rtl"><head>' +
       '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<link rel="preconnect" href="https://coazpbxduyeiebwaztlu.supabase.co" crossorigin>' +
-      '<meta name="robots" content="index,follow,max-image-preview:large">' +\n      '<script type="application/ld+json">' + structuredData + '</script>' +
+      '<meta name="robots" content="index,follow,max-image-preview:large">' +
+      '<script type="application/ld+json">' + structuredData + '</script>' +
       '<title>' + escapeHtml(title) + '</title>' +
       '<meta name="description" content="' + escapeHtml(description) + '">' +
       '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
