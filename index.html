@@ -430,9 +430,41 @@ function render(){
  renderComparison();
 }
 let detailImages=[],detailImageIndex=0,detailCar=null,detailOpener=null;
+const defaultCarPageMeta={
+ title:document.title,
+ description:document.querySelector('meta[name="description"]')?.content||'',
+ ogTitle:document.querySelector('meta[property="og:title"]')?.content||'',
+ ogDescription:document.querySelector('meta[property="og:description"]')?.content||'',
+ ogUrl:document.querySelector('meta[property="og:url"]')?.content||'',
+ twitterTitle:document.querySelector('meta[name="twitter:title"]')?.content||'',
+ twitterDescription:document.querySelector('meta[name="twitter:description"]')?.content||''
+};
+function setMeta(selector,value){const el=document.querySelector(selector);if(el)el.setAttribute('content',value)}
+function updateCarPageMeta(car){
+ const name=((car.brand||'')+' '+(car.model||'')).trim()||'سيارة للبيع';
+ const city=car.city||'المغرب',year=car.year||'',price=Number(car.price_mad||0).toLocaleString('fr-MA');
+ const title=name+' '+year+' للبيع في '+city+' بثمن '+price+' درهم | Souk Auto Maroc';
+ const description='إعلان '+name+' سنة '+year+' للبيع في '+city+' بالمغرب. الثمن '+price+' درهم. '+String(car.description||'تواصل مع البائع عبر الطريقة التي اختارها.').slice(0,170);
+ document.title=title;
+ setMeta('meta[name="description"]',description);
+ setMeta('meta[property="og:title"]',title);
+ setMeta('meta[property="og:description"]',description);
+ setMeta('meta[property="og:url"]',new URL(location.pathname+'?car='+encodeURIComponent(String(car.id)),location.origin).href);
+ setMeta('meta[name="twitter:title"]',title);
+ setMeta('meta[name="twitter:description"]',description);
+}
+function restoreCarPageMeta(){
+ document.title=defaultCarPageMeta.title;
+ setMeta('meta[name="description"]',defaultCarPageMeta.description);
+ setMeta('meta[property="og:title"]',defaultCarPageMeta.ogTitle);
+ setMeta('meta[property="og:description"]',defaultCarPageMeta.ogDescription);
+ setMeta('meta[property="og:url"]',defaultCarPageMeta.ogUrl);
+ setMeta('meta[name="twitter:title"]',defaultCarPageMeta.twitterTitle);
+ setMeta('meta[name="twitter:description"]',defaultCarPageMeta.twitterDescription);
+}
 function openCarDetails(car){
  detailOpener=document.activeElement;
- detailCar=car;recentCars=[String(car.id),...recentCars.filter(id=>id!==String(car.id))].slice(0,10);saveRecentCars();const contactMode=getSellerContact(car.phone).mode;$('detailWhatsapp').style.display=(contactMode==='whatsapp'||contactMode==='both')?'block':'none';$('detailCall').style.display=(contactMode==='phone'||contactMode==='both')?'block':'none';detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
+ detailCar=car;updateCarPageMeta(car);recentCars=[String(car.id),...recentCars.filter(id=>id!==String(car.id))].slice(0,10);saveRecentCars();const contactMode=getSellerContact(car.phone).mode;$('detailWhatsapp').style.display=(contactMode==='whatsapp'||contactMode==='both')?'block':'none';$('detailCall').style.display=(contactMode==='phone'||contactMode==='both')?'block':'none';detailImages=Array.isArray(car.image_urls)?car.image_urls.filter(u=>String(u||'').startsWith('https://')||String(u||'').startsWith('http://')):[];detailImageIndex=0;
  $('detailTitle').textContent=(car.brand||'')+' '+(car.model||'');
  $('detailPrice').textContent=Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
  const published=car.created_at?new Date(car.created_at):null;
@@ -461,7 +493,7 @@ function renderDetailGallery(){
  if(detailImages.length>1){$('detailPrev').onclick=()=>{detailImageIndex=(detailImageIndex-1+detailImages.length)%detailImages.length;renderDetailGallery()};$('detailNext').onclick=()=>{detailImageIndex=(detailImageIndex+1)%detailImages.length;renderDetailGallery()}}
 }
 function closeCarDetails(){
- $('carDetailsModal').classList.add('hidden');document.body.style.overflow='';detailCar=null;
+ $('carDetailsModal').classList.add('hidden');document.body.style.overflow='';detailCar=null;restoreCarPageMeta();
  if(detailOpener&&typeof detailOpener.focus==='function')detailOpener.focus();
  detailOpener=null;
 }
