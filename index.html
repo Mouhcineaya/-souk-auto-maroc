@@ -492,7 +492,7 @@ function openCarDetails(car){
 }
 async function shareCarListing(car){
  if(!car||!car.id)return;
- const shareUrl=new URL(location.pathname,location.origin);shareUrl.searchParams.set('car',String(car.id));
+ const shareUrl=new URL('/car/'+encodeURIComponent(String(car.id)),location.origin);
  const title=((car.brand||'')+' '+(car.model||'')).trim()||'سيارة للبيع';
  const text='شوف هاد السيارة فـ Souk Auto Maroc: '+title+' بثمن '+Number(car.price_mad||0).toLocaleString('fr-MA')+' DH';
  try{
