@@ -76,13 +76,12 @@ label{font-weight:700;color:#344054}
 .car{padding:10px;margin:0;min-width:0;overflow:hidden;border-radius:16px;display:flex;flex-direction:column;gap:7px}
 #cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 .car img{width:100%;height:clamp(118px,28vw,210px);object-fit:cover;border-radius:12px;background:#edf2f7;display:block}
-.car-gallery{display:flex;flex-direction:column;gap:6px}
+.car-gallery{position:relative;display:flex;flex-direction:column;gap:5px}
 .car-gallery .car-main-image{width:100%;height:clamp(150px,34vw,245px);object-fit:cover;border-radius:12px;background:#edf2f7;display:block;cursor:zoom-in}
-.car-thumbs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 6px;scrollbar-width:thin}
-.car-thumbs button{flex:0 0 76px;width:76px!important;height:62px;min-height:62px!important;padding:2px!important;margin:0!important;border:2px solid transparent;border-radius:9px;background:#eaf0f6!important;overflow:hidden}
-.car-thumbs button.active{border-color:#1769aa}
-.car-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
-.car-photo-count{font-size:11px;color:#667085;text-align:left}
+.car-gallery .gallery-arrow{position:absolute;top:calc(50% - 18px);z-index:2;width:34px!important;height:38px;min-height:38px!important;padding:0!important;margin:0!important;border-radius:10px;background:rgba(16,47,80,.78)!important;color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.car-gallery .gallery-prev{left:8px}.car-gallery .gallery-next{right:8px}
+.car-gallery .gallery-arrow:disabled{opacity:.35}
+.car-photo-count{font-size:11px;color:#667085;text-align:center}
 #photoViewer{position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:58px 14px 72px;direction:ltr}
 #photoViewer.open{display:flex}
 #photoViewer .viewer-image{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
@@ -298,7 +297,7 @@ function render(){
   if(Array.isArray(rawImages)) images=rawImages.map(v=>typeof v==='string'?v:(v?.url||v?.publicUrl||v?.public_url||'')).filter(v=>typeof v==='string'&&/^https?:\/\//i.test(v));
   images=[...new Set(images)];
   const gallery=images.length
-   ? '<div class="car-gallery"><img class="car-main-image" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'"><div class="car-thumbs" aria-label="صور السيارة">'+images.map((url,index)=>'<button type="button" class="'+(index===0?'active':'')+'" data-photo-index="'+index+'" aria-label="عرض الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+esc(url)+'" alt="صورة '+(index+1)+'"></button>').join('')+'</div><div class="car-photo-count">'+images.length+' صور — اضغط على صورة باش تكبر</div></div>'
+   ? '<div class="car-gallery"><img class="car-main-image" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">'+(images.length>1?'<button type="button" class="gallery-arrow gallery-prev" aria-label="الصورة السابقة">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="الصورة التالية">›</button>':'')+'<div class="car-photo-count">الصورة 1 من '+images.length+'</div></div>'
    : '<div class="no-photo">لا توجد صورة متاحة</div>';
   el.innerHTML=gallery+
    '<h3 class="car-title">'+esc(x.brand||'')+' '+esc(x.model||'')+'</h3>'+
@@ -307,16 +306,16 @@ function render(){
    '<p class="car-description">'+esc(x.description||'')+'</p><button class="whatsapp-btn">واتساب: تواصل مع البائع</button>';
   const mainImage=el.querySelector('.car-main-image');
   if(mainImage){
-   el.querySelectorAll('[data-photo-index]').forEach(thumb=>{
-    thumb.onclick=()=>{
-     const index=Number(thumb.dataset.photoIndex);
-     mainImage.src=images[index];
-     mainImage.alt='صورة '+(index+1)+' لسيارة '+(x.brand||'')+' '+(x.model||'');
-     el.querySelectorAll('[data-photo-index]').forEach(b=>b.classList.toggle('active',b===thumb));
-     const counter=el.querySelector('.car-photo-count');
-     if(counter)counter.textContent='الصورة '+(index+1)+' من '+images.length+' — اضغط على صورة باش تكبر';
-    };
-   });
+   let cardPhotoIndex=0;
+   const cardCounter=el.querySelector('.car-photo-count');
+   const showCardPhoto=()=>{
+    mainImage.src=images[cardPhotoIndex];
+    mainImage.alt='صورة '+(cardPhotoIndex+1)+' لسيارة '+(x.brand||'')+' '+(x.model||'');
+    if(cardCounter)cardCounter.textContent='الصورة '+(cardPhotoIndex+1)+' من '+images.length;
+   };
+   const prevCard=el.querySelector('.gallery-prev'),nextCard=el.querySelector('.gallery-next');
+   if(prevCard)prevCard.onclick=event=>{event.stopPropagation();cardPhotoIndex=(cardPhotoIndex-1+images.length)%images.length;showCardPhoto();};
+   if(nextCard)nextCard.onclick=event=>{event.stopPropagation();cardPhotoIndex=(cardPhotoIndex+1)%images.length;showCardPhoto();};
    const viewer=$('photoViewer'), viewerImage=viewer.querySelector('.viewer-image'), viewerCount=viewer.querySelector('.viewer-count');
    let viewerIndex=0;
    const showViewerImage=()=>{
