@@ -223,8 +223,8 @@ $('menuClose').onclick=()=>setMenu(false);
 $('menuBackdrop').onclick=()=>setMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 document.querySelectorAll('#sideMenu a').forEach(a=>a.addEventListener('click',e=>{setMenu(false);if(a.getAttribute('href')==='#aboutSoukAuto'){e.preventDefault();$('aboutSoukAuto').classList.remove('hidden');$('aboutSoukAuto').scrollIntoView({behavior:'smooth'});}}));
-$('menuLogin').onclick=()=>{setMenu(false);if(user){$('authBtn').click()}else $('authPanel').classList.remove('hidden')};
-$('menuPublish').onclick=()=>{setMenu(false);$('addBtn').click()};
+$('menuLogin').onclick=()=>{setMenu(false);$('authPanel').classList.remove('hidden')};
+$('menuPublish').onclick=()=>{setMenu(false);if(!user){$('authPanel').classList.remove('hidden');msg('authMsg','خاصك تدخل أو تنشئ حساب أولاً.')}else $('addPanel').classList.remove('hidden')};
 $('menuSearch').onclick=()=>{setMenu(false);$('searchPanel').classList.remove('hidden');$('searchPanel').scrollIntoView({behavior:'smooth'})};
 $('menuServices').onclick=()=>{setMenu(false);$('paidServices').classList.remove('hidden');$('paidServices').scrollIntoView({behavior:'smooth'})};
 $('menuHelp').onclick=()=>{setMenu(false);$('adsenseInfo').classList.remove('hidden');$('aboutSoukAuto').scrollIntoView({behavior:'smooth'})};
@@ -241,15 +241,15 @@ function configure(){
  connect(SUPABASE_URL,SUPABASE_KEY);
 }
 async function connect(url,key){
- try{sb=window.supabase.createClient(url,key);sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});setStatus('تم إعداد الاتصال. جاري تحميل الإعلانات والعروض...');await refresh();await loadPlans();}catch(e){setStatus('تعذر الاتصال: '+e.message);$('plansStatus').textContent='تعذر تحميل العروض حالياً: '+e.message;}
+ try{sb=window.supabase.createClient(url,key);sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if($('authState'))$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';if($('authBtn'))$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});setStatus('تم إعداد الاتصال. جاري تحميل الإعلانات والعروض...');await refresh();await loadPlans();}catch(e){setStatus('تعذر الاتصال: '+e.message);$('plansStatus').textContent='تعذر تحميل العروض حالياً: '+e.message;}
 }
 async function refresh(){
  if(!sb){setStatus('خاص إعداد Supabase أولاً');return}
  try{
  const {data,error}=await sb.auth.getSession();if(error)throw error;user=data.session?.user||null;
  await updateAdminButton();
- $('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';
- $('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
+ if($('authState'))$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';
+ if($('authBtn'))$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
  const r=await sb.from('car_listings').select('*').eq('status','approved').order('created_at',{ascending:false});
  if(r.error)throw r.error;listings=r.data||[];render();
  if(listings.length){setStatus('التطبيق متصل بقاعدة البيانات. تم تحميل '+listings.length+' إعلانات مقبولة.');}
@@ -308,12 +308,12 @@ $('submitService').onclick=async()=>{
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function authErrorText(e){const t=String(e?.message||e||'خطأ غير معروف');if(/Invalid login credentials/i.test(t))return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';if(/Email not confirmed/i.test(t))return 'خاصك تأكد البريد الإلكتروني من الرسالة اللي توصلك.';if(/rate limit/i.test(t))return 'طلبات كثيرة؛ تسنى شوية وعاود المحاولة.';if(/Failed to fetch|NetworkError/i.test(t))return 'تعذر الاتصال بـ Supabase. تحقق من الإنترنت ورابط المشروع والمفتاح.';return 'وقع مشكل: '+t}
 function setAuthBusy(b){$('loginBtn').disabled=b;$('signupBtn').disabled=b;$('loginBtn').textContent=b?'جاري المعالجة...':'دخول';$('signupBtn').textContent=b?'انتظر...':'إنشاء حساب'}
-$('authBtn').onclick=async()=>{if(user){if(!sb)return;try{const {error}=await sb.auth.signOut();if(error)throw error;await refresh()}catch(e){msg('authMsg',authErrorText(e))}}else $('authPanel').classList.remove('hidden')};
+if($('authBtn'))$('authBtn').onclick=async()=>{if(user){if(!sb)return;try{const {error}=await sb.auth.signOut();if(error)throw error;await refresh()}catch(e){msg('authMsg',authErrorText(e))}}else $('authPanel').classList.remove('hidden')};
 $('closeAuth').onclick=()=>$('authPanel').classList.add('hidden');
 $('loginBtn').onclick=async()=>{if(!sb)return msg('authMsg','قاعدة البيانات غير مربوطة. أعد تحميل الصفحة وأدخل Project URL وPublishable Key.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('authMsg','دخل البريد الإلكتروني وكلمة المرور.');setAuthBusy(true);msg('authMsg','جاري تسجيل الدخول...');try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;user=data.user||null;msg('authMsg','تم تسجيل الدخول بنجاح.');$('authPanel').classList.add('hidden');await refresh()}catch(e){msg('authMsg',authErrorText(e))}finally{setAuthBusy(false)}};
 $('signupBtn').onclick=async()=>{if(!sb)return msg('authMsg','قاعدة البيانات غير مربوطة. أعد تحميل الصفحة وأدخل Project URL وPublishable Key.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('authMsg','دخل البريد الإلكتروني وكلمة المرور.');if(password.length<6)return msg('authMsg','كلمة المرور خاصها تكون 6 أحرف على الأقل.');setAuthBusy(true);msg('authMsg','جاري إنشاء الحساب...');try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;msg('authMsg',data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تفقد بريدك الإلكتروني لتأكيده قبل الدخول.')}catch(e){msg('authMsg',authErrorText(e))}finally{setAuthBusy(false)}};
-if(sb){sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});} 
-$('addBtn').onclick=()=>{if(!user){$('authPanel').classList.remove('hidden');msg('authMsg','خاصك تدخل أو تنشئ حساب أولاً.')}else $('addPanel').classList.remove('hidden')};
+if(sb){sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if($('authState'))$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';if($('authBtn'))$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});} 
+if($('addBtn'))$('addBtn').onclick=()=>{if(!user){$('authPanel').classList.remove('hidden');msg('authMsg','خاصك تدخل أو تنشئ حساب أولاً.')}else $('addPanel').classList.remove('hidden')};
 $('closeAdd').onclick=()=>$('addPanel').classList.add('hidden');
 
 const moroccoRegions={
@@ -397,8 +397,8 @@ $('publishBtn').onclick=async()=>{
  }finally{button.disabled=false;button.textContent='نشر السيارة'}
 };
 ['searchText','filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('input',render));
-$('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
-$('adminBtn').onclick=()=>{location.href='/admin.html'};
+if($('browseBtn'))$('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
+if($('adminBtn'))$('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
 const visitorId=(()=>{try{let id=localStorage.getItem('sam_visitor_id');if(!id){id=crypto.randomUUID();localStorage.setItem('sam_visitor_id',id)}return id}catch(_){return crypto.randomUUID()}})();
 async function trackEvent(eventType){
