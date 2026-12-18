@@ -97,6 +97,24 @@ label{font-weight:700;color:#344054}
 footer{text-align:center;padding:22px 8px}
 a{color:#1267a5}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+ 
+/* قائمة جانبية عصرية على طريقة مواقع الإعلانات */
+.menu-toggle{position:absolute;top:14px;right:14px;z-index:2;width:auto!important;margin:0!important;padding:10px 14px;background:#fff!important;color:#12365b!important;border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 12px rgba(0,0,0,.12)}
+header{padding-top:66px}
+.menu-backdrop{position:fixed;inset:0;background:rgba(8,24,42,.52);z-index:9998;opacity:0;visibility:hidden;transition:opacity .22s ease}
+.side-menu{position:fixed;z-index:9999;top:0;right:0;width:min(86vw,360px);height:100dvh;overflow-y:auto;background:#fff;color:#172033;box-shadow:-12px 0 36px rgba(0,0,0,.2);padding:20px 17px 28px;transform:translateX(105%);transition:transform .24s ease;direction:rtl}
+.menu-open .menu-backdrop{opacity:1;visibility:visible}
+.menu-open .side-menu{transform:translateX(0)}
+.menu-head{background:linear-gradient(135deg,#102f50,#1769aa);color:#fff;border-radius:17px;padding:19px 15px;margin-bottom:13px}
+.menu-head strong{display:block;font-size:21px;margin-bottom:5px}
+.menu-head small{color:#e3effa;font-size:13px}
+.menu-close{float:left;background:rgba(255,255,255,.18)!important;color:#fff!important;padding:6px 11px!important;margin:0!important}
+.menu-action{display:block;width:100%;text-align:right;text-decoration:none;border:0;border-radius:11px;padding:12px 13px;margin:5px 0;background:#f3f6fa;color:#183650;font:inherit;font-weight:700;cursor:pointer}
+.menu-action.primary{background:#1769aa;color:#fff}
+.menu-action:hover{background:#e6eff7}
+.menu-section{font-size:12px;color:#7b8794;font-weight:800;margin:17px 8px 7px}
+@media(max-width:600px){header{padding-top:66px}.menu-toggle{top:12px;right:12px;width:auto!important}}
+
 @media(max-width:600px){
  .wrap{padding:8px}
  header,.panel{padding:14px;border-radius:16px}
@@ -115,8 +133,29 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 </style>
 </head>
-<body><main class="wrap">
-<header><h1>Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
+<body><div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div>
+<nav id="sideMenu" class="side-menu" aria-label="القائمة الرئيسية" aria-hidden="true">
+  <div class="menu-head"><button id="menuClose" class="menu-close" type="button" aria-label="إغلاق القائمة">✕</button><strong>Souk Auto Maroc 🇲🇦</strong><small>سوق السيارات الجديدة والمستعملة في المغرب</small></div>
+  <button class="menu-action primary" id="menuLogin" type="button">تسجيل الدخول</button>
+  <button class="menu-action primary" id="menuPublish" type="button">＋ نشر إعلان سيارة</button>
+  <div class="menu-section">القائمة الرئيسية</div>
+  <a class="menu-action" href="/">⌂ الصفحة الرئيسية</a>
+  <a class="menu-action" href="#cars">🚘 السيارات المعروضة للبيع</a>
+  <a class="menu-action" href="#cars">🚗 السيارات الجديدة والمستعملة</a>
+  <a class="menu-action" href="#paidServices">🏪 إعلانات الشركات والمحلات</a>
+  <a class="menu-action" href="#aboutSoukAuto">📖 مجلة ودليل السيارات</a>
+  <div class="menu-section">المساعدة والمعلومات</div>
+  <a class="menu-action" href="#aboutSoukAuto">❔ مركز المساعدة</a>
+  <a class="menu-action" href="#aboutSoukAuto">ℹ️ من نحن</a>
+  <a class="menu-action" href="https://wa.me/212620910549" target="_blank" rel="noopener">✉️ تواصل معنا</a>
+  <a class="menu-action" href="/privacy.html">سياسة الخصوصية</a>
+  <a class="menu-action" href="/terms.html">شروط الاستخدام</a>
+  <a class="menu-action hidden" id="menuAdmin" href="/admin.html">⚙️ لوحة تحكم المسؤول</a>
+  <div class="menu-section">اللغة</div>
+  <div class="menu-action" aria-current="page">العربية ✓</div>
+</nav>
+<main class="wrap">
+<header><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button><h1>Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
 <p class="muted">بيع وشراء السيارات في جميع مدن المغرب بسهولة وأمان.</p><div id="authState">خاصك تدخل باش تنشر سيارة</div>
 <button id="authBtn">دخول / إنشاء حساب</button><button id="addBtn">＋ أضف سيارة للبيع</button><button class="secondary" id="browseBtn">🔎 تصفح السيارات</button><button id="adminBtn" class="hidden">⚙️ لوحة تحكم المسؤول</button></header>
 <section class="panel hidden" id="authPanel"><h3>دخول أو إنشاء حساب</h3>
@@ -168,6 +207,20 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
+function setMenu(open){
+ document.body.classList.toggle('menu-open',open);
+ $('sideMenu').setAttribute('aria-hidden',String(!open));
+ $('menuBackdrop').setAttribute('aria-hidden',String(!open));
+ $('menuToggle').setAttribute('aria-expanded',String(open));
+}
+$('menuToggle').onclick=()=>setMenu(true);
+$('menuClose').onclick=()=>setMenu(false);
+$('menuBackdrop').onclick=()=>setMenu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+document.querySelectorAll('#sideMenu a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+$('menuLogin').onclick=()=>{setMenu(false);if(user){$('authBtn').click()}else $('authPanel').classList.remove('hidden')};
+$('menuPublish').onclick=()=>{setMenu(false);$('addBtn').click()};
+
 let sb=null,user=null,listings=[],plans=[],selectedPlan=null,ownCars=[];
 const saved=()=>{try{return JSON.parse(localStorage.getItem('sam_config')||'{}')}catch{return {}}};
 function setStatus(t){$('status').textContent=t}
@@ -352,6 +405,7 @@ async function updateAdminButton(){
  try{
   const {data,error}=await sb.rpc('is_sam_admin');
   b.classList.toggle('hidden',!!error||data!==true);
+  $('menuAdmin')?.classList.toggle('hidden',!!error||data!==true);
  }catch(_){b.classList.add('hidden')}
 }
 configure();
