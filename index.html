@@ -266,18 +266,25 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
   }
   .site-menu-toggle svg{width:25px;height:25px;display:block}
   header .site-menu-panel{
-    display:none;position:absolute;top:64px;left:12px;z-index:30;width:min(250px,calc(100% - 24px));
-    padding:8px;background:#fff;border:1px solid #dce5ee;border-radius:14px;
-    box-shadow:0 12px 32px rgba(8,30,52,.22)
+    display:none;position:absolute;top:64px;left:12px;z-index:30;width:min(310px,calc(100vw - 24px));
+    max-height:calc(100vh - 95px);overflow-y:auto;padding:0;background:#fff;color:#18334d;
+    border:1px solid #dce5ee;border-radius:15px;box-shadow:0 14px 36px rgba(8,30,52,.24)
   }
-  header .site-menu-panel.open{display:grid;gap:5px}
-  header .site-menu-panel button{
-    width:100%!important;margin:0!important;text-align:right;min-height:44px;
-    padding:11px 13px!important;background:#f2f6fa;color:#17324d;border-radius:9px;
-    font-size:14px
-  }
+  header .site-menu-panel.open{display:block}
+  .menu-welcome{padding:18px 16px 14px;background:#f3f7fb;border-bottom:1px solid #e4ebf1;display:grid;gap:6px}
+  .menu-welcome strong{font-size:17px;color:#153b5e}
+  .menu-welcome span{font-size:12px;color:#687b8d}
+  .menu-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid #e8edf2}
+  header .site-menu-panel .menu-account-actions button{width:100%!important;margin:0!important;min-height:42px;padding:9px 7px!important;border-radius:9px;font-size:13px}
   header .site-menu-panel button.menu-sell{background:#16834a;color:#fff}
   header .site-menu-panel button.menu-login{background:#1769aa;color:#fff}
+  .menu-links-title{padding:12px 15px 6px;color:#8191a0;font-size:11px;font-weight:700}
+  header .site-menu-panel .menu-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:10px 15px;background:#fff;color:#263f55;text-align:right;text-decoration:none;border:0;border-radius:0;font-size:14px;font-weight:500}
+  header .site-menu-panel .menu-link:active{background:#edf4fa}
+  .menu-link span{flex:1}
+  .menu-footer{border-top:1px solid #e8edf2;margin-top:6px;padding:8px 0 12px}
+  .menu-language{display:block;padding:10px 15px;color:#526a7e;font-size:13px}
+  .menu-small-link{display:block;padding:7px 15px;color:#6a7c8d;text-decoration:none;font-size:12px}
 }
 
 </style>
@@ -301,10 +308,30 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
 </button>
 <nav id="siteMenuPanel" class="site-menu-panel" aria-label="القائمة الرئيسية">
-<button type="button" id="menuBrowseBtn">🔎 تصفح السيارات</button>
-<button type="button" id="menuSellBtn" class="menu-sell">＋ أضف سيارة للبيع</button>
-<button type="button" id="menuAuthBtn" class="menu-login">دخول / إنشاء حساب</button>
-<button type="button" id="menuAdminBtn" class="hidden">⚙️ لوحة تحكم المسؤول</button>
+  <div class="menu-welcome">
+    <strong>مرحبا بك في Souk Auto Maroc</strong>
+    <span>منصة إعلانات السيارات في المغرب</span>
+  </div>
+  <div class="menu-account-actions">
+    <button type="button" id="menuAuthBtn" class="menu-login">تسجيل الدخول</button>
+    <button type="button" id="menuSellBtn" class="menu-sell">＋ نشر إعلان سيارة</button>
+  </div>
+  <div class="menu-links-title">القائمة الرئيسية</div>
+  <a href="/" class="menu-link">⌂ <span>الصفحة الرئيسية</span></a>
+  <button type="button" id="menuBrowseBtn" class="menu-link">🚘 <span>تصفح السيارات</span></button>
+  <a href="/souk-auto-maroc.html" class="menu-link">🚗 <span>سوق السيارات بالمغرب</span></a>
+  <a href="/vendre-voiture-maroc.html" class="menu-link">＋ <span>كيفاش تبيع سيارتك</span></a>
+  <button type="button" id="menuBusinessBtn" class="menu-link">🏪 <span>إعلانات الشركات والمحلات</span></button>
+  <a href="#guideAchat" class="menu-link">📖 <span>دليل الشراء والبيع</span></a>
+  <a href="#guidesLinks" class="menu-link">❔ <span>مركز المساعدة</span></a>
+  <a href="#aboutSoukAuto" class="menu-link">ℹ️ <span>من نحن</span></a>
+  <div class="menu-footer">
+    <span class="menu-language">🌐 اللغة: العربية</span>
+    <a href="https://wa.me/212620910549" class="menu-link" target="_blank" rel="noopener">✉️ <span>اتصل بنا</span></a>
+    <a href="/privacy.html" class="menu-small-link">سياسة الخصوصية</a>
+    <a href="/terms.html" class="menu-small-link">شروط الاستخدام</a>
+    <button type="button" id="menuAdminBtn" class="hidden menu-link">⚙️ <span>لوحة تحكم المسؤول</span></button>
+  </div>
 </nav>
 <h1>سيارات للبيع في المغرب | Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
 <p class="muted">بيع وشراء السيارات في جميع مدن المغرب بسهولة وأمان.</p><div id="authState">خاصك تدخل باش تنشر سيارة</div>
@@ -840,6 +867,7 @@ menuToggle.onclick=()=>{const open=menuPanel.classList.toggle('open');menuToggle
 $('menuBrowseBtn').onclick=()=>{closeSiteMenu();$('browseBtn').click()};
 $('menuSellBtn').onclick=()=>{closeSiteMenu();$('addBtn').click()};
 $('menuAuthBtn').onclick=()=>{closeSiteMenu();$('authBtn').click()};
+$('menuBusinessBtn').onclick=()=>{closeSiteMenu();$('paidServices').scrollIntoView({behavior:'smooth',block:'start'})};
 $('menuAdminBtn').onclick=()=>{closeSiteMenu();$('adminBtn').click()};
 document.addEventListener('click',e=>{if(menuPanel.classList.contains('open')&&!menuPanel.contains(e.target)&&!menuToggle.contains(e.target))closeSiteMenu()});
 
@@ -859,12 +887,12 @@ async function trackEvent(eventType){
  try{await sb.from('visitor_events').insert({visitor_id:visitorId,event_type:eventType,page_path:location.pathname})}catch(e){console.debug('Optional visitor_events table not configured:',e.message)}
 }
 async function updateAdminButton(){
- const b=$('adminBtn');
- if(!b||!sb||!user){b?.classList.add('hidden');return}
+ const b=$('adminBtn'),mb=$('menuAdminBtn');
+ if(!b||!sb||!user){b?.classList.add('hidden');mb?.classList.add('hidden');return}
  try{
   const {data,error}=await sb.rpc('is_sam_admin');
-  b.classList.toggle('hidden',!!error||data!==true);
- }catch(_){b.classList.add('hidden')}
+  b.classList.toggle('hidden',!!error||data!==true);mb?.classList.toggle('hidden',!!error||data!==true);
+ }catch(_){b.classList.add('hidden');mb?.classList.add('hidden')}
 }
 configure();
 window.addEventListener('load',()=>setTimeout(()=>trackEvent('page_view'),800));
