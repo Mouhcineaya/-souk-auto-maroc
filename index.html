@@ -278,7 +278,7 @@ function render(){
    try{const parsed=JSON.parse(raw);rawImages=Array.isArray(parsed)?parsed:(parsed&&typeof parsed==='object'?Object.values(parsed):[raw])}
    catch(_){rawImages=raw.startsWith('{')&&raw.endsWith('}')?raw.slice(1,-1).split(',').map(v=>v.trim().replace(/^"(.*)"$/,'$1')):[raw]}
   }
-  if(Array.isArray(rawImages)) images=rawImages.map(v=>typeof v==='string'?v:(v?.url||v?.publicUrl||v?.public_url||'')).filter(v=>typeof v==='string'&&/^https?:\\/\\//i.test(v));
+  if(Array.isArray(rawImages)) images=rawImages.map(v=>typeof v==='string'?v:(v?.url||v?.publicUrl||v?.public_url||'')).filter(v=>typeof v==='string'&&/^https?:\/\//i.test(v));
   images=[...new Set(images)];
   const gallery=images.length
    ? '<div class="car-gallery"><img class="car-main-image" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'"><div class="car-thumbs" aria-label="صور السيارة">'+images.map((url,index)=>'<button type="button" class="'+(index===0?'active':'')+'" data-photo-index="'+index+'" aria-label="عرض الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+esc(url)+'" alt="صورة '+(index+1)+'"></button>').join('')+'</div><div class="car-photo-count">'+images.length+' صور — اضغط على صورة باش تكبر</div></div>'
