@@ -78,8 +78,8 @@ label{font-weight:700;color:#344054}
 .car img{width:100%;height:clamp(118px,28vw,210px);object-fit:cover;border-radius:12px;background:#edf2f7;display:block}
 .car-gallery{display:flex;flex-direction:column;gap:6px}
 .car-gallery .car-main-image{width:100%;height:clamp(150px,34vw,245px);object-fit:cover;border-radius:12px;background:#edf2f7;display:block;cursor:zoom-in}
-.car-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:thin}
-.car-thumbs button{flex:0 0 58px;width:58px!important;height:48px;min-height:48px!important;padding:2px!important;margin:0!important;border:2px solid transparent;border-radius:8px;background:#eaf0f6!important;overflow:hidden}
+.car-thumbs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 6px;scrollbar-width:thin}
+.car-thumbs button{flex:0 0 76px;width:76px!important;height:62px;min-height:62px!important;padding:2px!important;margin:0!important;border:2px solid transparent;border-radius:9px;background:#eaf0f6!important;overflow:hidden}
 .car-thumbs button.active{border-color:#1769aa}
 .car-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
 .car-photo-count{font-size:11px;color:#667085;text-align:left}
@@ -272,11 +272,14 @@ function render(){
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
  for(const x of arr){
   let el=document.createElement('article');el.className='car';
-  let images=Array.isArray(x.image_urls)?x.image_urls.filter(Boolean):[];
-  if(!images.length&&typeof x.image_urls==='string'){
-   try{const parsed=JSON.parse(x.image_urls);images=Array.isArray(parsed)?parsed.filter(Boolean):[x.image_urls]}
-   catch(_){images=[x.image_urls]}
+  let rawImages=x.image_urls, images=[];
+  if(typeof rawImages==='string'){
+   const raw=rawImages.trim();
+   try{const parsed=JSON.parse(raw);rawImages=Array.isArray(parsed)?parsed:(parsed&&typeof parsed==='object'?Object.values(parsed):[raw])}
+   catch(_){rawImages=raw.startsWith('{')&&raw.endsWith('}')?raw.slice(1,-1).split(',').map(v=>v.trim().replace(/^"(.*)"$/,'$1')):[raw]}
   }
+  if(Array.isArray(rawImages)) images=rawImages.map(v=>typeof v==='string'?v:(v?.url||v?.publicUrl||v?.public_url||'')).filter(v=>typeof v==='string'&&/^https?:\\/\\//i.test(v));
+  images=[...new Set(images)];
   const gallery=images.length
    ? '<div class="car-gallery"><img class="car-main-image" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'"><div class="car-thumbs" aria-label="صور السيارة">'+images.map((url,index)=>'<button type="button" class="'+(index===0?'active':'')+'" data-photo-index="'+index+'" aria-label="عرض الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+esc(url)+'" alt="صورة '+(index+1)+'"></button>').join('')+'</div><div class="car-photo-count">'+images.length+' صور — اضغط على صورة باش تكبر</div></div>'
    : '<div class="no-photo">لا توجد صورة متاحة</div>';
