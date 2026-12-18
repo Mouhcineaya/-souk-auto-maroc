@@ -101,13 +101,13 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 /* واجهة رئيسية بسيطة: اللوغو والسيارات فقط */
 .home-header{display:flex;align-items:center;justify-content:center;min-height:82px;padding:17px 58px;margin:8px 0 12px;border-radius:17px}
 .home-header h1{margin:0;text-align:center;font-size:clamp(22px,5vw,30px)}
-.home-header .menu-toggle{top:50%;right:12px;transform:translateY(-50%);width:40px!important;height:40px;padding:7px!important}
+.home-header .menu-toggle{top:50%;left:12px;right:auto;transform:translateY(-50%);width:40px!important;height:40px;padding:7px!important}
 #count{margin:13px 4px 9px;font-size:18px}
 /* قائمة جانبية عصرية على طريقة مواقع الإعلانات */
-.menu-toggle{position:absolute;top:14px;right:14px;z-index:2;width:auto!important;margin:0!important;padding:10px 14px;background:#fff!important;color:#12365b!important;border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.menu-toggle{position:absolute;top:14px;left:14px;right:auto;z-index:2;width:auto!important;margin:0!important;padding:10px 14px;background:#fff!important;color:#12365b!important;border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 12px rgba(0,0,0,.12)}
 header{padding-top:66px}
 .menu-backdrop{position:fixed;inset:0;background:rgba(8,24,42,.52);z-index:9998;opacity:0;visibility:hidden;transition:opacity .22s ease}
-.side-menu{position:fixed;z-index:9999;top:0;right:0;width:min(86vw,360px);height:100dvh;overflow-y:auto;background:#fff;color:#172033;box-shadow:-12px 0 36px rgba(0,0,0,.2);padding:20px 17px 28px;transform:translateX(105%);transition:transform .24s ease;direction:rtl}
+.side-menu{position:fixed;z-index:9999;top:0;left:0;right:auto;width:min(86vw,360px);height:100dvh;overflow-y:auto;background:#fff;color:#172033;box-shadow:12px 0 36px rgba(0,0,0,.2);padding:20px 17px 28px;transform:translateX(-105%);transition:transform .24s ease;direction:rtl}
 .menu-open .menu-backdrop{opacity:1;visibility:visible}
 .menu-open .side-menu{transform:translateX(0)}
 .menu-head{background:linear-gradient(135deg,#102f50,#1769aa);color:#fff;border-radius:17px;padding:19px 15px;margin-bottom:13px}
@@ -118,7 +118,7 @@ header{padding-top:66px}
 .menu-action.primary{background:#1769aa;color:#fff}
 .menu-action:hover{background:#e6eff7}
 .menu-section{font-size:12px;color:#7b8794;font-weight:800;margin:17px 8px 7px}
-@media(max-width:600px){header{padding-top:66px}.menu-toggle{top:12px;right:12px;width:auto!important}}
+@media(max-width:600px){header{padding-top:66px}.menu-toggle{top:12px;left:12px;right:auto;width:auto!important}}
 
 @media(max-width:600px){
  .wrap{padding:8px}
