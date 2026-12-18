@@ -346,8 +346,7 @@ function render(){
   el.innerHTML=gallery+
    '<h3 class="car-title">'+esc(x.brand||'')+' '+esc(x.model||'')+'</h3>'+
    '<p class="car-price">'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</p>'+
-   '<div class="car-meta"><span>📅 '+esc(x.year||'—')+'</span><span>📍 '+esc(x.city||'—')+'</span><span>⛽ '+esc(x.fuel||'—')+'</span><span>⚙️ '+esc(x.transmission||'—')+'</span></div>'+
-   '<p class="car-published-date">🗓️ تاريخ النشر: '+esc(publishedDate)+'</p>'+
+   '<div class="car-meta"><span>📅 '+esc(x.year||'—')+'</span><span>📍 '+esc(x.city||'—')+'</span><span>⛽ '+esc(x.fuel||'—')+'</span><span>⚙️ '+esc(x.transmission||'—')+'</span><span>🗓️ '+esc(publishedDate)+'</span></div>'+
    '<p class="car-description">'+esc(x.description||'')+'</p><button class="whatsapp-btn">واتساب: تواصل مع البائع</button>';
   const mainImage=el.querySelector('.car-main-image');
   if(mainImage){
