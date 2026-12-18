@@ -342,10 +342,12 @@ function render(){
   const gallery=images.length
    ? '<div class="car-gallery"><img class="car-main-image" loading="lazy" decoding="async" src="'+esc(images[0])+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">'+(images.length>1?'<button type="button" class="gallery-arrow gallery-prev" aria-label="الصورة السابقة">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="الصورة التالية">›</button>':'')+'<div class="car-photo-count">الصورة 1 من '+images.length+'</div></div>'
    : '<div class="no-photo">لا توجد صورة متاحة</div>';
+  const publishedDate=x.created_at?new Intl.DateTimeFormat('ar-MA',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Casablanca'}).format(new Date(x.created_at)):'غير متوفر';
   el.innerHTML=gallery+
    '<h3 class="car-title">'+esc(x.brand||'')+' '+esc(x.model||'')+'</h3>'+
    '<p class="car-price">'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</p>'+
    '<div class="car-meta"><span>📅 '+esc(x.year||'—')+'</span><span>📍 '+esc(x.city||'—')+'</span><span>⛽ '+esc(x.fuel||'—')+'</span><span>⚙️ '+esc(x.transmission||'—')+'</span></div>'+
+   '<p class="car-published-date">🗓️ تاريخ النشر: '+esc(publishedDate)+'</p>'+
    '<p class="car-description">'+esc(x.description||'')+'</p><button class="whatsapp-btn">واتساب: تواصل مع البائع</button>';
   const mainImage=el.querySelector('.car-main-image');
   if(mainImage){
