@@ -190,7 +190,7 @@ header{padding-top:66px}
 <div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
 </section><div id="status" class="hidden" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة للبيع</h3><section id="cars"></section>
 
-<section class="panel" id="aboutSoukAuto">
+<section class="panel hidden" id="aboutSoukAuto">
 <h2>Souk Auto Maroc: سوق السيارات الجديدة والمستعملة في المغرب</h2>
 <p>Souk Auto Maroc منصة مغربية كتسهّل البحث عن السيارات المعروضة للبيع في مختلف مدن المملكة. تقدر تقلب حسب الماركة والموديل والمدينة ونوع الوقود، وترتب النتائج حسب الثمن أو تاريخ النشر.</p>
 <p>يمكن للبائع إنشاء حساب ونشر إعلان السيارة مجاناً مع إضافة الصور والثمن والمعلومات الأساسية. الإعلانات كتدوز للمراجعة قبل ما تظهر للزوار، ويمكن للمشتري يتواصل مع البائع مباشرة عبر واتساب.</p>
@@ -207,7 +207,7 @@ header{padding-top:66px}
 <details><summary>علاش الإعلان ديالي ما بانش مباشرة؟</summary><p>الإعلانات الجديدة كتبقى قيد المراجعة حتى يوافق عليها المسؤول.</p></details>
 </section>
 
-<footer class="muted">Souk Auto Maroc 🇲🇦 · منصة إعلانات السيارات بالمغرب<br>نشر السيارات وتصفحها والتواصل مع البائعين مجاني.<br><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/#aboutSoukAuto">من نحن</a></footer>
+<footer class="muted hidden">Souk Auto Maroc 🇲🇦 · منصة إعلانات السيارات بالمغرب<br>نشر السيارات وتصفحها والتواصل مع البائعين مجاني.<br><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/#aboutSoukAuto">من نحن</a></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -222,7 +222,7 @@ $('menuToggle').onclick=()=>setMenu(true);
 $('menuClose').onclick=()=>setMenu(false);
 $('menuBackdrop').onclick=()=>setMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
-document.querySelectorAll('#sideMenu a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+document.querySelectorAll('#sideMenu a').forEach(a=>a.addEventListener('click',e=>{setMenu(false);if(a.getAttribute('href')==='#aboutSoukAuto'){e.preventDefault();$('aboutSoukAuto').classList.remove('hidden');$('aboutSoukAuto').scrollIntoView({behavior:'smooth'});}}));
 $('menuLogin').onclick=()=>{setMenu(false);if(user){$('authBtn').click()}else $('authPanel').classList.remove('hidden')};
 $('menuPublish').onclick=()=>{setMenu(false);$('addBtn').click()};
 $('menuSearch').onclick=()=>{setMenu(false);$('searchPanel').classList.remove('hidden');$('searchPanel').scrollIntoView({behavior:'smooth'})};
