@@ -280,6 +280,49 @@ async function refresh(){
  else{setStatus('الاتصال بقاعدة البيانات ناجح، لكن لم تصل أي إعلانات مقبولة للزوار. إذا كانت لوحة التحكم تعرض إعلانات مقبولة، فالمشكل غالباً في صلاحية القراءة العامة (SELECT) بجدول car_listings.');}
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
+let activePhotoGallery={images:[],index:0,label:''};
+function openCarPhotoViewer(images,startIndex,label){
+ const viewer=$('photoViewer');
+ activePhotoGallery={images:[...images],index:startIndex,label};
+ showActiveCarPhoto();
+ viewer.classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function showActiveCarPhoto(){
+ const viewer=$('photoViewer'),img=viewer.querySelector('.viewer-image'),count=viewer.querySelector('.viewer-count');
+ const gallery=activePhotoGallery;
+ if(!gallery.images.length)return;
+ img.src=gallery.images[gallery.index];
+ img.alt='صورة '+(gallery.index+1)+' لسيارة '+gallery.label;
+ count.textContent='الصورة '+(gallery.index+1)+' من '+gallery.images.length;
+ viewer.querySelector('.viewer-prev').style.display=gallery.images.length>1?'grid':'none';
+ viewer.querySelector('.viewer-next').style.display=gallery.images.length>1?'grid':'none';
+}
+function closeCarPhotoViewer(){
+ const viewer=$('photoViewer');
+ viewer.classList.remove('open');
+ viewer.querySelector('.viewer-image').removeAttribute('src');
+ activePhotoGallery={images:[],index:0,label:''};
+ document.body.style.overflow='';
+}
+function moveCarPhotoViewer(step){
+ if(!activePhotoGallery.images.length)return;
+ activePhotoGallery.index=(activePhotoGallery.index+step+activePhotoGallery.images.length)%activePhotoGallery.images.length;
+ showActiveCarPhoto();
+}
+$('photoViewer').querySelector('.viewer-close').onclick=closeCarPhotoViewer;
+$('photoViewer').querySelector('.viewer-prev').onclick=()=>moveCarPhotoViewer(-1);
+$('photoViewer').querySelector('.viewer-next').onclick=()=>moveCarPhotoViewer(1);
+$('photoViewer').onclick=event=>{if(event.target===$('photoViewer'))closeCarPhotoViewer()};
+if(!window.samPhotoViewerKeys){
+ window.samPhotoViewerKeys=true;
+ document.addEventListener('keydown',event=>{
+  if(!$('photoViewer').classList.contains('open'))return;
+  if(event.key==='Escape')closeCarPhotoViewer();
+  if(event.key==='ArrowLeft')moveCarPhotoViewer(1);
+  if(event.key==='ArrowRight')moveCarPhotoViewer(-1);
+ });
+}
 function render(){
  let arr=[...listings],q=$('searchText').value.toLowerCase(),city=$('filterCity').value,fuel=$('filterFuel').value;
  arr=arr.filter(x=>(!q||((x.brand||'')+' '+(x.model||'')).toLowerCase().includes(q))&&(!city||(x.city||'').toLowerCase()===city.toLowerCase())&&(!fuel||x.fuel===fuel));
@@ -316,35 +359,7 @@ function render(){
    const prevCard=el.querySelector('.gallery-prev'),nextCard=el.querySelector('.gallery-next');
    if(prevCard)prevCard.onclick=event=>{event.stopPropagation();cardPhotoIndex=(cardPhotoIndex-1+images.length)%images.length;showCardPhoto();};
    if(nextCard)nextCard.onclick=event=>{event.stopPropagation();cardPhotoIndex=(cardPhotoIndex+1)%images.length;showCardPhoto();};
-   const viewer=$('photoViewer'), viewerImage=viewer.querySelector('.viewer-image'), viewerCount=viewer.querySelector('.viewer-count');
-   let viewerIndex=0;
-   const showViewerImage=()=>{
-    viewerImage.src=images[viewerIndex];
-    viewerImage.alt='صورة '+(viewerIndex+1)+' لسيارة '+(x.brand||'')+' '+(x.model||'');
-    viewerCount.textContent='الصورة '+(viewerIndex+1)+' من '+images.length;
-    viewer.querySelector('.viewer-prev').style.display=images.length>1?'grid':'none';
-    viewer.querySelector('.viewer-next').style.display=images.length>1?'grid':'none';
-   };
-   const closeViewer=()=>{viewer.classList.remove('open');viewerImage.removeAttribute('src');document.body.style.overflow='';};
-   const moveViewer=(step)=>{viewerIndex=(viewerIndex+step+images.length)%images.length;showViewerImage();};
-   mainImage.onclick=()=>{
-    // Rebind the shared full-screen viewer to THIS car's own image array.
-    viewer.querySelector('.viewer-close').onclick=closeViewer;
-    viewer.querySelector('.viewer-prev').onclick=()=>moveViewer(-1);
-    viewer.querySelector('.viewer-next').onclick=()=>moveViewer(1);
-    viewerIndex=cardPhotoIndex;
-    showViewerImage();viewer.classList.add('open');document.body.style.overflow='hidden';
-   };
-   viewer.onclick=(event)=>{if(event.target===viewer)closeViewer()};
-   if(!window.samPhotoViewerKeys){
-    window.samPhotoViewerKeys=true;
-    document.addEventListener('keydown',event=>{
-     const active=$('photoViewer');if(!active?.classList.contains('open'))return;
-     if(event.key==='Escape'){active.querySelector('.viewer-close').click();}
-     if(event.key==='ArrowLeft'){active.querySelector('.viewer-next').click();}
-     if(event.key==='ArrowRight'){active.querySelector('.viewer-prev').click();}
-    });
-   }
+   mainImage.onclick=()=>openCarPhotoViewer(images,cardPhotoIndex,(x.brand||'')+' '+(x.model||''));
   }
   el.querySelector('.whatsapp-btn').onclick=()=>{trackEvent('whatsapp_click');let n=String(x.phone||'').replace(/\\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};
   $('cars').appendChild(el);
