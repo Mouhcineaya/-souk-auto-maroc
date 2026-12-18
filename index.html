@@ -328,12 +328,13 @@ function render(){
    const closeViewer=()=>{viewer.classList.remove('open');viewerImage.removeAttribute('src');document.body.style.overflow='';};
    const moveViewer=(step)=>{viewerIndex=(viewerIndex+step+images.length)%images.length;showViewerImage();};
    mainImage.onclick=()=>{
+    // Rebind the shared full-screen viewer to THIS car's own image array.
+    viewer.querySelector('.viewer-close').onclick=closeViewer;
+    viewer.querySelector('.viewer-prev').onclick=()=>moveViewer(-1);
+    viewer.querySelector('.viewer-next').onclick=()=>moveViewer(1);
     viewerIndex=cardPhotoIndex;
     showViewerImage();viewer.classList.add('open');document.body.style.overflow='hidden';
    };
-   viewer.querySelector('.viewer-close').onclick=closeViewer;
-   viewer.querySelector('.viewer-prev').onclick=()=>moveViewer(-1);
-   viewer.querySelector('.viewer-next').onclick=()=>moveViewer(1);
    viewer.onclick=(event)=>{if(event.target===viewer)closeViewer()};
    if(!window.samPhotoViewerKeys){
     window.samPhotoViewerKeys=true;
