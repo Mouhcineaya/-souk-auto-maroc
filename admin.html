@@ -23,10 +23,11 @@ const $=id=>document.getElementById(id);let sb=null,rows=[];
 function msg(s,k=''){$('message').textContent=s;$('message').className='meta '+k}
 function loginMsg(s){$('loginMsg').textContent=s}
 function statusName(s){return({pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',sold:'مباع'})[s]||s}
-function connect(){let c={};try{c=JSON.parse(localStorage.getItem('sam_config')||'{}')}catch{}
- const url=c.url||'https://coazpbxduyeiebwaztlu.supabase.co';
- const key=c.key||'sb_publishable_qzXOYgtIqvFEHatC1Fxi7Q_2zazjHAu';
- if(!url||!key){loginMsg('إعدادات الاتصال بقاعدة البيانات غير متوفرة.');return false}
+function connect(){
+ const url='https://coazpbxduyeiebwaztlu.supabase.co';
+ const key='sb_publishable_qzXOYgtIqvFEHatC1Fxi7Q_2zazjHAu';
+ // Remove stale browser settings that previously pointed the admin page at another project.
+ try{localStorage.setItem('sam_config',JSON.stringify({url,key}))}catch(e){}
  try{sb=window.supabase.createClient(url,key);return true}catch(e){loginMsg('تعذر إعداد الاتصال: '+e.message);return false}}
 async function init(){if(!connect())return;const {data:{session},error}=await sb.auth.getSession();if(error){loginMsg(error.message);return}if(session)await verifyAdmin()}
 async function verifyAdmin(){const {data,error}=await sb.rpc('is_sam_admin');if(error||data!==true){loginMsg('هذا الحساب ليس مسؤولاً بعد، أو إعداد الحماية لم يكتمل.');await sb.auth.signOut();return}$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await load();await loadServiceData()}
