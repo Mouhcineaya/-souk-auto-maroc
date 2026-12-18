@@ -251,6 +251,35 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
   #cars .car h3:nth-of-type(2){font-size:16px}
 }
 
+
+/* قائمة رئيسية مثل Avito */
+.site-menu-toggle{display:none}
+.site-menu-panel{display:none}
+@media(max-width:700px){
+  header{padding:66px 16px 16px!important;position:relative}
+  header .site-menu-toggle{
+    display:flex!important;position:absolute!important;top:12px!important;left:12px!important;
+    z-index:20!important;width:46px!important;height:44px!important;min-height:44px!important;
+    margin:0!important;padding:8px!important;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.45);border-radius:11px;background:#fff;color:#12365b;
+    box-shadow:0 3px 12px rgba(0,0,0,.12)
+  }
+  .site-menu-toggle svg{width:25px;height:25px;display:block}
+  header .site-menu-panel{
+    display:none;position:absolute;top:64px;left:12px;z-index:30;width:min(250px,calc(100% - 24px));
+    padding:8px;background:#fff;border:1px solid #dce5ee;border-radius:14px;
+    box-shadow:0 12px 32px rgba(8,30,52,.22)
+  }
+  header .site-menu-panel.open{display:grid;gap:5px}
+  header .site-menu-panel button{
+    width:100%!important;margin:0!important;text-align:right;min-height:44px;
+    padding:11px 13px!important;background:#f2f6fa;color:#17324d;border-radius:9px;
+    font-size:14px
+  }
+  header .site-menu-panel button.menu-sell{background:#16834a;color:#fff}
+  header .site-menu-panel button.menu-login{background:#1769aa;color:#fff}
+}
+
 </style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 
@@ -267,7 +296,17 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
      crossorigin="anonymous"></script>
 </head>
 <body><main class="wrap">
-<header><h1>سيارات للبيع في المغرب | Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
+<header>
+<button type="button" id="siteMenuToggle" class="site-menu-toggle" aria-label="فتح القائمة" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<nav id="siteMenuPanel" class="site-menu-panel" aria-label="القائمة الرئيسية">
+<button type="button" id="menuBrowseBtn">🔎 تصفح السيارات</button>
+<button type="button" id="menuSellBtn" class="menu-sell">＋ أضف سيارة للبيع</button>
+<button type="button" id="menuAuthBtn" class="menu-login">دخول / إنشاء حساب</button>
+<button type="button" id="menuAdminBtn" class="hidden">⚙️ لوحة تحكم المسؤول</button>
+</nav>
+<h1>سيارات للبيع في المغرب | Souk Auto Maroc 🇲🇦</h1><p>قلب على سيارتك أو عرضها للبيع</p><p class="muted">إعلانات السيارات المستعملة والجديدة من جميع مدن المغرب</p>
 <p class="muted">بيع وشراء السيارات في جميع مدن المغرب بسهولة وأمان.</p><div id="authState">خاصك تدخل باش تنشر سيارة</div>
 <button id="authBtn">دخول / إنشاء حساب</button><button id="addBtn">＋ أضف سيارة للبيع</button><button class="secondary" id="browseBtn">🔎 تصفح السيارات</button><button id="adminBtn" class="hidden">⚙️ لوحة تحكم المسؤول</button></header>
 <section class="panel hidden" id="authPanel"><h2>دخول أو إنشاء حساب</h3>
@@ -793,6 +832,17 @@ document.querySelectorAll('[data-min][data-max]').forEach(button=>{button.setAtt
  render();$('count').scrollIntoView({behavior:'smooth',block:'start'});
 })});
 $('resetFiltersBtn').onclick=()=>{showFavoritesOnly=false;showRecentOnly=false;['filterBrand','filterModel','filterCity','filterFuel','filterYear','filterTransmission','sort','minPrice','maxPrice','searchText'].forEach(id=>{const el=$(id);if(el)el.value=''});filterModel.innerHTML='<option value="">جميع الموديلات</option>';filterModel.disabled=true;$('sort').value='new';document.querySelectorAll('[data-min][data-max]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});$('filterHint').textContent='تم مسح جميع الفلاتر.';render()};
+
+// القائمة العلوية على الهاتف
+const menuToggle=$('siteMenuToggle'),menuPanel=$('siteMenuPanel');
+function closeSiteMenu(){menuPanel.classList.remove('open');menuToggle.setAttribute('aria-expanded','false')}
+menuToggle.onclick=()=>{const open=menuPanel.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open))};
+$('menuBrowseBtn').onclick=()=>{closeSiteMenu();$('browseBtn').click()};
+$('menuSellBtn').onclick=()=>{closeSiteMenu();$('addBtn').click()};
+$('menuAuthBtn').onclick=()=>{closeSiteMenu();$('authBtn').click()};
+$('menuAdminBtn').onclick=()=>{closeSiteMenu();$('adminBtn').click()};
+document.addEventListener('click',e=>{if(menuPanel.classList.contains('open')&&!menuPanel.contains(e.target)&&!menuToggle.contains(e.target))closeSiteMenu()});
+
 $('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 $('mobileHomeBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('mobileSearchBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
