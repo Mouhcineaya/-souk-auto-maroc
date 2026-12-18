@@ -1,4 +1,4 @@
-const CACHE_NAME = 'souk-auto-shell-v6';
+const CACHE_NAME = 'souk-auto-shell-v7';
 const APP_SHELL = [
   '/',
   '/index.html',
