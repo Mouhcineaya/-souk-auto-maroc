@@ -157,7 +157,7 @@ header{padding-top:66px}
   <a class="menu-action" href="https://wa.me/212620910549" target="_blank" rel="noopener">✉️ تواصل معنا</a>
   <a class="menu-action" href="/privacy.html">سياسة الخصوصية</a>
   <a class="menu-action" href="/terms.html">شروط الاستخدام</a>
-  <a class="menu-action hidden" id="menuAdmin" href="/admin.html">⚙️ لوحة تحكم المسؤول</a>
+  <a class="menu-action" id="menuAdmin" href="/admin.html">⚙️ لوحة تحكم المسؤول</a>
   <div class="menu-section">اللغة</div>
   <div class="menu-action" aria-current="page">العربية ✓</div>
 </nav>
@@ -414,7 +414,6 @@ async function updateAdminButton(){
  try{
   const {data,error}=await sb.rpc('is_sam_admin');
   b.classList.toggle('hidden',!!error||data!==true);
-  $('menuAdmin')?.classList.toggle('hidden',!!error||data!==true);
  }catch(_){b.classList.add('hidden')}
 }
 configure();
