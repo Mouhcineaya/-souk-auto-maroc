@@ -287,6 +287,18 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
   .menu-small-link{display:block;padding:7px 15px;color:#6a7c8d;text-decoration:none;font-size:12px}
 }
 
+
+/* واجهة رئيسية بسيطة: اسم الموقع وإعلانات السيارات فقط */
+@media(max-width:700px){
+  header>p,header>#authState,header>#authBtn,header>#addBtn,header>#browseBtn,header>#adminBtn{display:none!important}
+  header{padding:66px 14px 12px!important;text-align:center!important}
+  header h1{margin:0!important;font-size:21px!important;line-height:1.4}
+  #paidServices,#searchPanel,#aboutSoukAuto,#guideAchat,#guidesLinks{display:none!important}
+  #status{display:none!important}
+  #count{margin:14px 0 10px!important;font-size:18px!important}
+  #cars{margin-top:0!important}
+}
+
 </style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 
@@ -867,7 +879,7 @@ menuToggle.onclick=()=>{const open=menuPanel.classList.toggle('open');menuToggle
 $('menuBrowseBtn').onclick=()=>{closeSiteMenu();$('browseBtn').click()};
 $('menuSellBtn').onclick=()=>{closeSiteMenu();$('addBtn').click()};
 $('menuAuthBtn').onclick=()=>{closeSiteMenu();$('authBtn').click()};
-$('menuBusinessBtn').onclick=()=>{closeSiteMenu();$('paidServices').scrollIntoView({behavior:'smooth',block:'start'})};
+$('menuBusinessBtn').onclick=()=>{closeSiteMenu();const section=$('paidServices');section.style.display='block';section.scrollIntoView({behavior:'smooth',block:'start'})};
 $('menuAdminBtn').onclick=()=>{closeSiteMenu();$('adminBtn').click()};
 document.addEventListener('click',e=>{if(menuPanel.classList.contains('open')&&!menuPanel.contains(e.target)&&!menuToggle.contains(e.target))closeSiteMenu()});
 
