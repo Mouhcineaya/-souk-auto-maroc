@@ -231,18 +231,14 @@ $('menuHelp').onclick=()=>{setMenu(false);$('adsenseInfo').classList.remove('hid
 
 
 let sb=null,user=null,listings=[],plans=[],selectedPlan=null,ownCars=[];
-const saved=()=>{try{return JSON.parse(localStorage.getItem('sam_config')||'{}')}catch{return {}}};
+const SUPABASE_URL='https://coazpbxduyeiebwaztlu.supabase.co';
+const SUPABASE_KEY='sb_publishable_qzXOYgtIqvFEHatC1Fxi7Q_2zazjHAu';
 function setStatus(t){$('status').textContent=t}
 function msg(id,t){$(id).textContent=t}
 function configure(){
- let c=saved();
- if(c.url&&c.key){connect(c.url,c.key);return}
- const url=prompt('أدخل Project URL ديال Supabase');
- if(!url)return;
- const key=prompt('أدخل Publishable Key ديال Supabase');
- if(!key)return;
- localStorage.setItem('sam_config',JSON.stringify({url:url.trim(),key:key.trim()}));
- connect(url.trim(),key.trim());
+ // Keep the public site and admin dashboard on the same verified Supabase project.
+ try{localStorage.setItem('sam_config',JSON.stringify({url:SUPABASE_URL,key:SUPABASE_KEY}))}catch(e){}
+ connect(SUPABASE_URL,SUPABASE_KEY);
 }
 async function connect(url,key){
  try{sb=window.supabase.createClient(url,key);sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('authState').textContent=user?'مسجل الدخول: '+user.email:'خاصك تدخل باش تنشر سيارة';$('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';updateAdminButton()});setStatus('تم إعداد الاتصال. جاري تحميل الإعلانات والعروض...');await refresh();await loadPlans();}catch(e){setStatus('تعذر الاتصال: '+e.message);$('plansStatus').textContent='تعذر تحميل العروض حالياً: '+e.message;}
