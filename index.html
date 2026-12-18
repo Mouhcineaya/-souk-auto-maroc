@@ -220,7 +220,38 @@ summary{font-weight:750;color:var(--navy);cursor:pointer}
  #cars .car:hover{transform:none;box-shadow:var(--shadow)}
  button:hover{transform:none}
 }
-.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.photo-preview-item{display:flex;flex-direction:column;gap:4px;width:88px;font-size:12px;color:var(--muted,#667085)}.photo-preview-item img{width:88px;height:72px;object-fit:cover;border-radius:9px;border:1px solid #d0d5dd;background:#f2f4f7}.photo-remove{padding:5px 8px;border:1px solid #f0b4b4;border-radius:7px;background:#fff5f5;color:#b42318;font-size:12px;cursor:pointer}.photo-remove:focus-visible{outline:2px solid #12365b;outline-offset:2px}</style>
+.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.photo-preview-item{display:flex;flex-direction:column;gap:4px;width:88px;font-size:12px;color:var(--muted,#667085)}.photo-preview-item img{width:88px;height:72px;object-fit:cover;border-radius:9px;border:1px solid #d0d5dd;background:#f2f4f7}.photo-remove{padding:5px 8px;border:1px solid #f0b4b4;border-radius:7px;background:#fff5f5;color:#b42318;font-size:12px;cursor:pointer}.photo-remove:focus-visible{outline:2px solid #12365b;outline-offset:2px}
+/* شبكة إعلانات احترافية: سيارتان في كل صف حتى على الهاتف */
+@media(max-width:700px){
+  #cars{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #cars .car{padding:9px;border-radius:14px;gap:3px}
+  #cars .car .car-gallery{margin:-9px -9px 7px}
+  #cars .car .car-photo{height:clamp(125px,42vw,175px);object-fit:cover}
+  #cars .car h3:first-of-type{font-size:15px;line-height:1.35;margin:4px 0}
+  #cars .car h3:nth-of-type(2){font-size:17px;margin:6px 0}
+  #cars .car .car-summary{gap:4px;margin:3px 0 6px}
+  #cars .car .car-summary span{font-size:10px;padding:4px 5px}
+  #cars .car .car-description{font-size:11px;line-height:1.5;-webkit-line-clamp:3}
+  #cars .car .car-actions{grid-template-columns:1fr 1fr;gap:5px;padding-top:7px}
+  #cars .car .car-actions button,
+  #cars .car .car-actions .details-page-link{font-size:11px;line-height:1.35;padding:8px 5px;min-width:0;white-space:normal}
+  #cars .car .car-actions .details-btn{grid-column:1/-1}
+  #cars .car .car-actions .whatsapp-contact{grid-column:1/-1}
+  #cars .car .image-error{height:clamp(125px,42vw,175px)}
+  #cars .car .gallery-controls{gap:5px;margin-top:5px}
+  #cars .car .gallery-controls button{width:32px;min-height:32px;padding:4px;font-size:11px}
+  #cars .car .gallery-count{font-size:11px}
+  .car-no-photo{height:clamp(125px,42vw,175px)}
+}
+@media(max-width:360px){
+  #cars{gap:7px}
+  #cars .car{padding:7px}
+  #cars .car .car-gallery{margin:-7px -7px 6px}
+  #cars .car h3:first-of-type{font-size:14px}
+  #cars .car h3:nth-of-type(2){font-size:16px}
+}
+
+</style>
 <meta name="google-site-verification" content="2sRAVb2Jr7lk3xpNcbH8il0kB7vbLloAA6ulM-W8Ms8" />
 
 <!-- Google tag (gtag.js) -->
