@@ -233,7 +233,7 @@ $('menuHelp').onclick=()=>{setMenu(false);$('adsenseInfo').classList.remove('hid
 let sb=null,user=null,listings=[],plans=[],selectedPlan=null,ownCars=[];
 const SUPABASE_URL='https://coazpbxduyeiebwaztlu.supabase.co';
 const SUPABASE_KEY='sb_publishable_qzXOYgtIqvFEHatC1Fxi7Q_2zazjHAu';
-function setStatus(t){$('status').textContent=t}
+function setStatus(t){const el=$('status');el.textContent=t;el.classList.remove('hidden')}
 function msg(id,t){$(id).textContent=t}
 function configure(){
  // Keep the public site and admin dashboard on the same verified Supabase project.
@@ -252,7 +252,8 @@ async function refresh(){
  $('authBtn').textContent=user?'خروج':'دخول / إنشاء حساب';
  const r=await sb.from('car_listings').select('*').eq('status','approved').order('created_at',{ascending:false});
  if(r.error)throw r.error;listings=r.data||[];render();
- setStatus('التطبيق متصل بقاعدة البيانات.');
+ if(listings.length){setStatus('التطبيق متصل بقاعدة البيانات. تم تحميل '+listings.length+' إعلانات مقبولة.');}
+ else{setStatus('الاتصال بقاعدة البيانات ناجح، لكن لم تصل أي إعلانات مقبولة للزوار. إذا كانت لوحة التحكم تعرض إعلانات مقبولة، فالمشكل غالباً في صلاحية القراءة العامة (SELECT) بجدول car_listings.');}
  }catch(e){setStatus('ملاحظة: '+e.message)}
 }
 function render(){
