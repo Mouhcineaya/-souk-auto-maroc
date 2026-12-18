@@ -73,8 +73,16 @@ label{font-weight:700;color:#344054}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .hidden{display:none!important}
 .muted{color:var(--muted);font-size:14px}
-.car{padding:16px}
-.car img{width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#edf2f7}
+.car{padding:10px;margin:0;min-width:0;overflow:hidden;border-radius:16px;display:flex;flex-direction:column;gap:7px}
+#cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.car img{width:100%;height:clamp(118px,28vw,210px);object-fit:cover;border-radius:12px;background:#edf2f7;display:block}
+.car .car-title{font-size:15px;line-height:1.45;margin:2px 0;color:var(--navy)}
+.car .car-price{font-size:18px;font-weight:850;color:#0b7a43;margin:0}
+.car .car-meta{display:flex;flex-wrap:wrap;gap:5px}
+.car .car-meta span{font-size:11px;background:#f0f5fa;border:1px solid #e1e9f1;border-radius:7px;padding:4px 6px;color:#344054}
+.car .car-description{font-size:12px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.car button{width:100%;margin:3px 0 0;padding:9px 5px;font-size:12px;min-height:39px}
+.car .no-photo{height:clamp(118px,28vw,210px);display:grid;place-items:center;background:#eaf0f6;border-radius:12px;color:#718096;font-size:13px}
 .notice{background:#fff8e6;border:1px solid #f5df9d;padding:13px;border-radius:12px;color:#72520b}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .plan{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdff}
@@ -90,11 +98,19 @@ footer{text-align:center;padding:22px 8px}
 a{color:#1267a5}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 @media(max-width:600px){
- .wrap{padding:10px}
- header,.panel{padding:16px;border-radius:16px}
+ .wrap{padding:8px}
+ header,.panel{padding:14px;border-radius:16px}
  header button{width:100%;margin:5px 0}
- .car{margin:10px 0}
- button{min-height:44px}
+ #cars{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .car{padding:8px;border-radius:13px}
+ .car img,.car .no-photo{height:clamp(112px,31vw,155px)}
+ .car .car-title{font-size:13px}
+ .car .car-price{font-size:16px}
+ .car .car-meta span{font-size:10px;padding:3px 5px}
+ button{min-height:42px}
+}
+@media(min-width:601px){
+ #cars{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 </style>
@@ -188,8 +204,13 @@ function render(){
  $('count').textContent='السيارات المعروضة '+arr.length+' إعلان';
  $('cars').innerHTML=arr.length?'':'<div class="panel muted">ما كايناش إعلانات مقبولة حالياً. رجع من بعد.</div>';
  for(const x of arr){let el=document.createElement('article');el.className='car';
- let img=(x.image_urls||[])[0];el.innerHTML=(img?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">':'')+
- '<h3>'+esc(x.brand)+' '+esc(x.model)+'</h3><p>'+esc(x.year)+' · '+esc(x.city)+' · '+esc(x.fuel)+'</p><h3>'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</h3><p>'+esc(x.description||'')+'</p><button>تواصل مع البائع عبر واتساب</button>';
+ let img=(x.image_urls||[])[0];
+ let photo=img?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="صورة سيارة '+esc(x.brand)+' '+esc(x.model)+' في '+esc(x.city)+'">':'<div class="no-photo">لا توجد صورة متاحة</div>';
+ el.innerHTML=photo+
+ '<h3 class="car-title">'+esc(x.brand||'')+' '+esc(x.model||'')+'</h3>'+
+ '<p class="car-price">'+Number(x.price_mad||0).toLocaleString('fr-MA')+' DH</p>'+
+ '<div class="car-meta"><span>📅 '+esc(x.year||'—')+'</span><span>📍 '+esc(x.city||'—')+'</span><span>⛽ '+esc(x.fuel||'—')+'</span><span>⚙️ '+esc(x.transmission||'—')+'</span></div>'+
+ '<p class="car-description">'+esc(x.description||'')+'</p><button>واتساب: تواصل مع البائع</button>';
  el.querySelector('button').onclick=()=>{trackEvent('whatsapp_click');let n=String(x.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='212'+n.slice(1);if(n.length<11||n.length>15){alert('رقم واتساب ديال البائع غير صحيح.');return}const text=encodeURIComponent('السلام عليكم، مهتم بالسيارة '+(x.brand||'')+' '+(x.model||'')+' المنشورة في Souk Auto Maroc. واش ما زالت متوفرة؟');window.open('https://wa.me/'+n+'?text='+text,'_blank','noopener')};$('cars').appendChild(el)}
 }
 async function loadPlans(){
