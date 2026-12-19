@@ -153,6 +153,12 @@ header{padding-top:66px}
  #cars{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* تثبيت التطبيق من داخل الموقع */
+.install-app-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 15px;border:1px solid #d7e5f1;border-radius:14px;background:#fff;margin:10px 0 14px}
+.install-app-panel p{margin:0;color:#526579;font-size:13px}
+.install-app-panel button{margin:0;white-space:nowrap}
+#installHelp{width:100%;padding:10px 12px;border-radius:10px;background:#eef5fb;color:#23435f;font-size:13px}
 </style>
 </head>
 <body><div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div>
@@ -180,6 +186,12 @@ header{padding-top:66px}
 </nav>
 <main class="wrap">
 <header class="home-header"><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="sideMenu" aria-label="فتح القائمة">☰</button><h1>Souk Auto Maroc 🇲🇦</h1></header>
+<section class="install-app-panel" id="installAppPanel" aria-label="تثبيت تطبيق سوق السيارات">
+  <div><strong>📲 ثبّت Souk Auto Maroc</strong><p>زيد التطبيق للهاتف ودخل ليه مباشرة من الأيقونة.</p></div>
+  <button type="button" id="installAppBtn">طريقة التثبيت</button>
+  <div id="installHelp" class="hidden" role="status">في Chrome: ضغط على ⋮ ثم اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا ما بانش الخيار، افتح الموقع في Chrome وعاود المحاولة.</div>
+</section>
+
 <section class="panel hidden" id="authPanel"><h3>دخول أو إنشاء حساب</h3>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email">
 <label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
@@ -236,6 +248,21 @@ header{padding-top:66px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
+
+// تثبيت التطبيق: نستعمل نافذة التثبيت الأصلية إذا وفرها المتصفح، وإلا نشرح الخطوات اليدوية.
+let samInstallPrompt=null;
+const installPanel=$('installAppPanel'),installBtn=$('installAppBtn'),installHelp=$('installHelp');
+const samIsInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(samIsInstalled()){installPanel?.classList.add('hidden');}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();samInstallPrompt=event;
+ if(installBtn)installBtn.textContent='تثبيت التطبيق';
+});
+installBtn?.addEventListener('click',async()=>{
+ if(samInstallPrompt){samInstallPrompt.prompt();const choice=await samInstallPrompt.userChoice;samInstallPrompt=null;if(choice?.outcome==='accepted')installPanel?.classList.add('hidden');return;}
+ installHelp?.classList.toggle('hidden');
+});
+window.addEventListener('appinstalled',()=>installPanel?.classList.add('hidden'));
 function setMenu(open){
  document.body.classList.toggle('menu-open',open);
  $('sideMenu').setAttribute('aria-hidden',String(!open));
