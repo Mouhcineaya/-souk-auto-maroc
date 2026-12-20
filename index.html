@@ -216,7 +216,7 @@ header{padding-top:66px}
 <div><label>الماركة أو الموديل</label><input id="searchText" list="carSearchSuggestions" placeholder="كتب الماركة أو الموديل..."><datalist id="carSearchSuggestions"></datalist></div>
 <div><label>المدينة</label><input id="filterCity" list="moroccoCitiesList" placeholder="جميع المدن أو كتب اسم المدينة"><datalist id="moroccoCitiesList"></datalist></div>
 <div><label>الوقود</label><select id="filterFuel"><option value="">الكل</option><option>Diesel</option><option>Essence</option><option>Hybride</option><option>Électrique</option></select></div>
-<div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div>
+<div><label>الترتيب</label><select id="sort"><option value="new">الأحدث</option><option value="asc">الثمن الأقل</option><option value="desc">الثمن الأعلى</option></select></div></div><button type="button" id="searchBtn">بحث عن سيارة</button>
 </section><div id="status" class="hidden" role="status" aria-live="polite">جاري الاتصال بقاعدة البيانات...</div><h3 id="count">السيارات المعروضة للبيع</h3><section id="cars"></section>
 
 <section class="panel hidden" id="aboutSoukAuto">
@@ -519,6 +519,7 @@ $('publishBtn').onclick=async()=>{
  }finally{button.disabled=false;button.textContent='نشر السيارة'}
 };
 ['searchText','filterCity','filterFuel','sort'].forEach(id=>$(id).addEventListener('input',render));
+if($('searchBtn'))$('searchBtn').onclick=()=>{render();$('count').scrollIntoView({behavior:'smooth',block:'start'});};
 if($('browseBtn'))$('browseBtn').onclick=()=>$('searchPanel').scrollIntoView({behavior:'smooth'});
 if($('adminBtn'))$('adminBtn').onclick=()=>{location.href='/admin.html'};
 // Analytics: لا يتم جمع عنوان IP أو معلومات شخصية. يتطلب إنشاء جدول visitor_events عبر ملف SQL المرفق.
