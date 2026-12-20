@@ -599,6 +599,27 @@
   // مشاركة نفس الكتالوج مع قوائم البحث واستمارة إضافة السيارة.
   window.SAM_CAR_CATALOG = catalog;
 
+  // اقتراحات مباشرة في خانة البحث عن الماركة والموديل.
+  const searchInput = document.getElementById('searchText');
+  const searchSuggestions = document.getElementById('carSearchSuggestions');
+  if (searchInput && searchSuggestions) {
+    const suggestions = new Set();
+    Object.keys(catalog).forEach(function (brand) {
+      if (brand === 'Autre') return;
+      suggestions.add(brand);
+      (catalog[brand] || []).forEach(function (model) {
+        suggestions.add(model);
+        suggestions.add(brand + ' ' + model);
+      });
+    });
+    searchSuggestions.replaceChildren();
+    suggestions.forEach(function (value) {
+      const option = document.createElement('option');
+      option.value = value;
+      searchSuggestions.appendChild(option);
+    });
+  }
+
   // أسماء بديلة مطابقة للاختيارات الموجودة مسبقاً في index.html.
   catalog['Skoda'] = catalog['Škoda'];
   catalog['Seat'] = catalog['SEAT'];
