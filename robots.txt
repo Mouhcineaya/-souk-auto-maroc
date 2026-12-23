@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
 
 Sitemap: https://soukautomaroclatest.vercel.app/sitemap.xml
-Sitemap: https://soukautomaroclatest.vercel.app/sitemap-cars.xml
